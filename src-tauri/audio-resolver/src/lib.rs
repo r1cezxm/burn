@@ -7,14 +7,51 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tokio::sync::Mutex;
 
 const ORIGIN: &str = "https://www.youtube.com";
-const CLIENT_NAME: &str = "VISIONOS";
-const CLIENT_ID: &str = "101";
-const CLIENT_VERSION: &str = "1.02";
 const USER_AGENT: &str = "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15";
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(10);
 const CACHE_TTL: Duration = Duration::from_secs(25 * 60);
 const EXPIRY_MARGIN: Duration = Duration::from_secs(60);
 const CACHE_SIZE: usize = 128;
+
+/// An InnerTube client that answers with direct `googlevideo` URLs, without a
+/// signature the app would have to decipher. YouTube applies its bot checks to
+/// datacenter and VPN addresses unevenly between clients, so one track is tried
+/// on every client below before it is reported as unavailable.
+struct ClientProfile {
+    name: &'static str,
+    id: &'static str,
+    version: &'static str,
+    user_agent: &'static str,
+    context: &'static [(&'static str, &'static str)],
+}
+
+const CLIENTS: &[ClientProfile] = &[
+    ClientProfile {
+        name: "VISIONOS",
+        id: "101",
+        version: "1.02",
+        user_agent: USER_AGENT,
+        context: &[
+            ("userAgent", USER_AGENT),
+            ("deviceMake", "Apple"),
+            ("deviceModel", "RealityDevice17,1"),
+            ("osName", "visionOS"),
+            ("osVersion", "26.5.23O471"),
+        ],
+    },
+    ClientProfile {
+        name: "ANDROID_VR",
+        id: "28",
+        version: "1.60.19",
+        user_agent: "com.google.android.apps.youtube.vr.oculus/1.60.19 (Linux; U; Android 12; GB) gzip",
+        context: &[
+            ("deviceMake", "Oculus"),
+            ("deviceModel", "Quest 3"),
+            ("osName", "Android"),
+            ("osVersion", "12"),
+        ],
+    },
+];
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum ResolveError {
@@ -46,6 +83,10 @@ pub struct AudioResolver {
     http: Client,
     visitor: Mutex<Option<Cached<String>>>,
     streams: Mutex<HashMap<String, Cached<Url>>>,
+    /// Cookie header of the signed-in Google session, when the app has one.
+    /// YouTube treats a request that carries it as the account's own player,
+    /// which is what keeps playback working from addresses it distrusts.
+    cookies: Mutex<Option<String>>,
 }
 
 impl AudioResolver {
@@ -54,6 +95,23 @@ impl AudioResolver {
             http,
             visitor: Mutex::new(None),
             streams: Mutex::new(HashMap::new()),
+            cookies: Mutex::new(None),
+        }
+    }
+
+    pub async fn set_cookies(&self, cookies: Option<String>) {
+        let changed = {
+            let mut stored = self.cookies.lock().await;
+            if *stored == cookies {
+                false
+            } else {
+                *stored = cookies;
+                true
+            }
+        };
+        if changed {
+            self.streams.lock().await.clear();
+            *self.visitor.lock().await = None;
         }
     }
 
@@ -76,32 +134,45 @@ impl AudioResolver {
             }
         }
 
+        let mut failure = None;
+        for client in CLIENTS {
+            match self.player(client, video_id).await {
+                Ok((url, ttl)) => {
+                    self.cache(video_id, url.clone(), ttl).await;
+                    return Ok(url);
+                }
+                Err(error) => {
+                    // A visitor id that has been refused stays refused, so the
+                    // next client starts from a freshly minted one.
+                    *self.visitor.lock().await = None;
+                    failure = Some(error);
+                }
+            }
+        }
+        Err(failure.unwrap_or(ResolveError::Unavailable))
+    }
+
+    async fn player(
+        &self,
+        client: &ClientProfile,
+        video_id: &str,
+    ) -> Result<(Url, Duration), ResolveError> {
         let visitor = self.visitor_id().await?;
-        let response = self
+        let cookies = self.cookies.lock().await.clone();
+        let mut request = self
             .http
             .post(format!("{ORIGIN}/youtubei/v1/player?prettyPrint=false"))
             .timeout(REQUEST_TIMEOUT)
-            .header("user-agent", USER_AGENT)
+            .header("user-agent", client.user_agent)
             .header("origin", ORIGIN)
-            .header("x-youtube-client-name", CLIENT_ID)
-            .header("x-youtube-client-version", CLIENT_VERSION)
-            .header("x-goog-visitor-id", visitor)
-            .json(&json!({
-                "videoId": video_id,
-                "context": { "client": {
-                    "clientName": CLIENT_NAME,
-                    "clientVersion": CLIENT_VERSION,
-                    "deviceMake": "Apple",
-                    "deviceModel": "RealityDevice17,1",
-                    "osName": "visionOS",
-                    "osVersion": "26.5.23O471",
-                    "userAgent": USER_AGENT,
-                    "hl": "en"
-                }},
-                "playbackContext": { "contentPlaybackContext": {
-                    "html5Preference": "HTML5_PREF_WANTS"
-                }}
-            }))
+            .header("x-youtube-client-name", client.id)
+            .header("x-youtube-client-version", client.version)
+            .header("x-goog-visitor-id", visitor);
+        if let Some(cookies) = cookies {
+            request = request.header("cookie", format!("{cookies}; SOCS=CAI"));
+        }
+        let response = request
+            .json(&player_body(client, video_id))
             .send()
             .await
             .map_err(|_| ResolveError::Network)?;
@@ -114,8 +185,10 @@ impl AudioResolver {
             .json()
             .await
             .map_err(|_| ResolveError::Network)?;
+        select_audio(response, SystemTime::now())
+    }
 
-        let (url, ttl) = select_audio(response, SystemTime::now())?;
+    async fn cache(&self, video_id: &str, url: Url, ttl: Duration) {
         let mut streams = self.streams.lock().await;
         let now = Instant::now();
         streams.retain(|_, stream| stream.until > now);
@@ -131,11 +204,10 @@ impl AudioResolver {
         streams.insert(
             video_id.to_owned(),
             Cached {
-                value: url.clone(),
+                value: url,
                 until: now + ttl,
             },
         );
-        Ok(url)
     }
 
     async fn visitor_id(&self) -> Result<String, ResolveError> {
@@ -146,11 +218,15 @@ impl AudioResolver {
         {
             return Ok(cached.value.clone());
         }
-        let html = self
+        let mut request = self
             .http
             .get(ORIGIN)
             .timeout(REQUEST_TIMEOUT)
-            .header("user-agent", USER_AGENT)
+            .header("user-agent", USER_AGENT);
+        if let Some(cookies) = self.cookies.lock().await.clone() {
+            request = request.header("cookie", format!("{cookies}; SOCS=CAI"));
+        }
+        let html = request
             .send()
             .await
             .and_then(|response| response.error_for_status())
@@ -165,6 +241,26 @@ impl AudioResolver {
         });
         Ok(id)
     }
+}
+
+fn player_body(client: &ClientProfile, video_id: &str) -> serde_json::Value {
+    let mut context = json!({
+        "clientName": client.name,
+        "clientVersion": client.version,
+        "hl": "en",
+    });
+    if let Some(fields) = context.as_object_mut() {
+        for (key, value) in client.context {
+            fields.insert((*key).to_owned(), json!(value));
+        }
+    }
+    json!({
+        "videoId": video_id,
+        "context": { "client": context },
+        "playbackContext": { "contentPlaybackContext": {
+            "html5Preference": "HTML5_PREF_WANTS"
+        }}
+    })
 }
 
 fn visitor_from_html(html: &str) -> Option<String> {
@@ -326,6 +422,24 @@ mod tests {
             select_audio(response, UNIX_EPOCH),
             Err(ResolveError::Unavailable)
         );
+    }
+
+    #[test]
+    fn falls_back_across_distinct_clients() {
+        assert!(CLIENTS.len() >= 2);
+        let names: Vec<_> = CLIENTS.iter().map(|client| client.name).collect();
+        for (index, name) in names.iter().enumerate() {
+            assert!(!names[..index].contains(name), "duplicate client {name}");
+        }
+        for client in CLIENTS {
+            let body = player_body(client, "dQw4w9WgXcQ");
+            assert_eq!(body["videoId"], "dQw4w9WgXcQ");
+            assert_eq!(body["context"]["client"]["clientName"], client.name);
+            assert_eq!(body["context"]["client"]["clientVersion"], client.version);
+            for (key, value) in client.context {
+                assert_eq!(body["context"]["client"][*key], *value);
+            }
+        }
     }
 
     #[tokio::test]

@@ -83,6 +83,16 @@ impl Ytm {
         Ok(())
     }
 
+    /// Cookie header of the signed-in session, for the player requests that the
+    /// audio resolver makes on the account's behalf.
+    pub async fn session_cookies(&self) -> Option<String> {
+        self.session
+            .read()
+            .await
+            .as_ref()
+            .map(auth::Session::cookie_header)
+    }
+
     pub async fn validate_session(&self, session: auth::Session) -> Result<api::Account> {
         let candidate = Self::new(self.http.clone(), self.auth_path.clone());
         *candidate.session.write().await = Some(session);
