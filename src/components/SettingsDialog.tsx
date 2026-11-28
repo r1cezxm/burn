@@ -293,7 +293,7 @@ export function SettingsDialog({ open, initialTab, transferTarget, auth, onClose
       setLocalStatus(status);
       onToast(
         found
-          ? `Найдено треков: ${found.toLocaleString("ru-RU")}`
+          ? `${t("Найдено треков")}: ${found.toLocaleString("ru-RU")}`
           : t("В этой папке не нашлось музыкальных файлов"),
         found ? "info" : "error",
       );
@@ -320,7 +320,7 @@ export function SettingsDialog({ open, initialTab, transferTarget, auth, onClose
     try {
       const status = await api.localRescan();
       setLocalStatus(status);
-      onToast(`Просканировано треков: ${status.total.toLocaleString("ru-RU")}`);
+      onToast(`${t("Просканировано треков")}: ${status.total.toLocaleString("ru-RU")}`);
     } catch (error) {
       onToast(error instanceof ApiFailure ? error.message : String(error), "error");
     } finally {
@@ -472,7 +472,7 @@ export function SettingsDialog({ open, initialTab, transferTarget, auth, onClose
                   <span className={`status-dot ${scanning || !localStatus ? "" : "ok"}`} />
                   {localCount === null
                     ? t("Индексируем…")
-                    : `Треков в библиотеке: ${localCount.toLocaleString("ru-RU")}${scanning ? t(" — сканируем…") : ""}`}
+                    : `${t("Треков в библиотеке")}: ${localCount.toLocaleString("ru-RU")}${scanning ? t(" — сканируем…") : ""}`}
                 </div>
               ) : null}
               <div className="actions-row">

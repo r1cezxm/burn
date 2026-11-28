@@ -47,8 +47,8 @@ export function PlaylistActions({ items, playlistId, hasMore, children }: Props)
         const added = await addFavorites(tracks);
         if (token === generation.current) {
           const skipped = rows.length - tracks.length;
-          setMessage((added ? `Добавлено в избранное: ${added}` : t("Все доступные треки уже в избранном"))
-            + (skipped ? ` · Недоступно: ${skipped}` : ""));
+          setMessage((added ? `${t("Добавлено в избранное")}: ${added}` : t("Все доступные треки уже в избранном"))
+            + (skipped ? ` · ${t("Недоступно")}: ${skipped}` : ""));
         }
         return;
       }

@@ -234,7 +234,7 @@ export function YandexImportDialog({ open, onClose, onImported }: Props) {
                 <span className="spotify-liked-text">
                   <strong>{collection.name}</strong>
                   <span>{t("Треков:")}{collection.tracks.length}
-                    {collection.skipped ? ` · пропущено: ${collection.skipped}` : ""}
+                    {collection.skipped ? ` · ${t("пропущено")}: ${collection.skipped}` : ""}
                   </span>
                   {collection.tracks.length > 0 ? (
                     <span>{collection.tracks.slice(0, 3).map((track) => track.title).join(" · ")}</span>
@@ -246,7 +246,7 @@ export function YandexImportDialog({ open, onClose, onImported }: Props) {
               <>
                 <p className="field-hint">{t("Для каждого списка создаётся закрытый плейлист, а треки ищутся на YouTube Music по названиям и исполнителям. Ваши лайки на YouTube Music не изменятся.")}</p>
                 <button className="solid-button" type="button" onClick={() => void run()} disabled={!selection.size || busy !== null}>
-                  {busy === "import" ? t("Импортируем…") : `Импортировать в YouTube Music (${selection.size})`}
+                  {busy === "import" ? t("Импортируем…") : `${t("Импортировать в YouTube Music")} (${selection.size})`}
                 </button>
               </>
             )}
@@ -256,7 +256,7 @@ export function YandexImportDialog({ open, onClose, onImported }: Props) {
           <div className="spotify-progress" role="status">
             <p className="spotify-progress-text">
               {stopping ? t("Останавливаем импорт…") : progress
-                ? `${progress.collectionIndex} из ${progress.collectionTotal} · ${progress.collectionName}: ${STAGES[progress.stage]}${progress.total > 0 && (progress.stage === "match" || progress.stage === "add") ? ` — ${progress.done} из ${progress.total}` : ""}`
+                ? `${progress.collectionIndex} ${t("из")} ${progress.collectionTotal} · ${progress.collectionName}: ${STAGES[progress.stage]}${progress.total > 0 && (progress.stage === "match" || progress.stage === "add") ? ` — ${progress.done} из ${progress.total}` : ""}`
                 : t("Готовим импорт…")}
             </p>
             {(progress?.stage === "match" || progress?.stage === "add") && progress.total > 0 ? (

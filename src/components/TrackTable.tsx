@@ -121,7 +121,7 @@ export function TrackTable({
               <div className="tr-title-group">
                 <div className="tr-title-row">
                   <button className="tr-title" disabled={unavailable}
-                    title={unavailable ? `${item.title} · Недоступно в YouTube Music` : item.title} onClick={(event) => {
+                    title={unavailable ? `${item.title} · ${t("Недоступно в YouTube Music")}` : item.title} onClick={(event) => {
                     event.stopPropagation();
                     if (item.videoId) onPlay(index);
                     else onOpen(item);

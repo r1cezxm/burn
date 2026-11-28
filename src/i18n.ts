@@ -1,3 +1,4 @@
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import { useSyncExternalStore } from "react";
 import { uk } from "./i18n.uk";
 
@@ -28,6 +29,18 @@ function storedLang(): Lang {
 let current: Lang = storedLang();
 const listeners = new Set<() => void>();
 
+/// The Rust side keeps its own copy for the tray label, window titles and the
+/// messages it builds, so every window announces the choice once it is known.
+function announce(lang: Lang) {
+  document.documentElement.lang = lang;
+  if (!isTauri()) return;
+  void invoke("set_interface_language", { language: lang }).catch(() => {
+    // An older backend simply keeps its labels in Russian.
+  });
+}
+
+announce(current);
+
 export function getLang(): Lang {
   return current;
 }
@@ -40,6 +53,7 @@ export function setLang(lang: Lang) {
   } catch {
     // A webview without storage simply forgets the choice on restart.
   }
+  announce(lang);
   for (const listener of [...listeners]) listener();
 }
 

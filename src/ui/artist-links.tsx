@@ -1,4 +1,5 @@
 import { createContext, useContext, type ReactNode } from "react";
+import { t } from "../i18n";
 import type { ItemRef } from "../types";
 
 const ArtistNav = createContext<((ref: ItemRef) => void) | null>(null);
@@ -45,7 +46,7 @@ export function ArtistNames({
           {artist.browseId ? <button
             type="button"
             className="artist-link"
-            title={`Открыть ${artist.name}`}
+            title={`${t("Открыть")} ${artist.name}`}
             onClick={(event) => {
               event.stopPropagation();
               onNavigate?.();

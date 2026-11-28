@@ -153,7 +153,7 @@ export default function QuickPlayer() {
   const add = (item: MediaItem) => {
     window.clearTimeout(timer.current);
     void quickRequest({ action: "enqueue", item }).then(() => {
-      setNotice(`В очереди: ${item.title}`);
+      setNotice(`${t("В очереди")}: ${item.title}`);
       timer.current = window.setTimeout(() => setNotice(""), 2300);
     }).catch(() => setNotice(t("Не удалось добавить трек.")));
   };
@@ -259,12 +259,12 @@ export default function QuickPlayer() {
                 : activeSearch.items.length === 0 ? <p className="quick-empty">{t("Ничего не нашлось.")}</p>
                 : activeSearch.items.map((item) => (
                   <div className="quick-result" key={item.videoId}>
-                    <button onClick={() => send({ action: "play", item })} aria-label={`Играть: ${item.title}`}>
+                    <button onClick={() => send({ action: "play", item })} aria-label={`${t("Играть")}: ${item.title}`}>
                       <TrackCover item={item} className="quick-result-cover" />
                       <span><strong>{item.title}</strong><small>{item.subtitle}</small></span>
                       <span className="quick-result-time">{item.duration}</span>
                     </button>
-                    <button className="quick-icon" aria-label={`В очередь: ${item.title}`} onClick={() => add(item)}><Plus size={16} /></button>
+                    <button className="quick-icon" aria-label={`${t("В очередь")}: ${item.title}`} onClick={() => add(item)}><Plus size={16} /></button>
                   </div>
                 ))}
             </div>

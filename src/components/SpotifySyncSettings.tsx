@@ -151,8 +151,8 @@ function SpotifyComparison({ target, title, knownSource, account, onChanged }: {
     {error && <p className="load-error" role="alert">{error}</p>}
     {report && !busy && <div className="sync-result" aria-live="polite">
       <strong>{report.present + report.repeats === report.total ? <><Check size={16} />{" "}{t("Все треки перенесены")}</> : t("Перенос выполнен частично")}</strong>
-      <p>{t("В Spotify —")}{" "}{report.total}{t(". В плейлисте —")}{" "}{report.present}.{report.repeats ? ` Повторных записей — ${report.repeats}.` : ""}
-        {report.added ? ` Добавлено сейчас — ${report.added}.` : ""}</p>
+      <p>{t("В Spotify —")}{" "}{report.total}{t(". В плейлисте —")}{" "}{report.present}.{report.repeats ? ` ${t("Повторных записей —")} ${report.repeats}.` : ""}
+        {report.added ? ` ${t("Добавлено сейчас —")} ${report.added}.` : ""}</p>
       {([[report.missing, t("Ещё не перенесены")], [report.unmatched, t("Совпадений не найдено")]] as const).map(([rows, label]) =>
         rows.length > 0 && <details key={label}><summary>{label} · {rows.length}</summary>
           <ul>{rows.map((track, i) => <li key={i}>{track.title}{track.artists.length ? ` — ${track.artists.join(", ")}` : ""}</li>)}</ul>

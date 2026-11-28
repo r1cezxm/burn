@@ -192,7 +192,7 @@ export function FullPlayer({ current, onClose }: { current: MediaItem; onClose: 
         <div className={`fp-stage ${pane !== "meta" ? "fp-stage--split" : ""}`}>
           <div className="fp-now">
             <div className="fp-art">
-              <TrackCover item={current} large eager className="fp-cover" alt={`Обложка: ${current.title}`} />
+              <TrackCover item={current} large eager className="fp-cover" alt={`${t("Обложка")}: ${current.title}`} />
             </div>
             <div className="fp-meta">
               <h2 className="fp-title" title={current.title}>{current.title}</h2>

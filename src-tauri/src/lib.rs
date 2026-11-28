@@ -5,6 +5,7 @@ mod discord;
 mod favorites_sync;
 mod downloads;
 mod error;
+mod i18n;
 mod import;
 mod local;
 mod lyrics;
@@ -196,7 +197,7 @@ async fn spotify_sign_in(
         .parse()
         .map_err(|error| Error::io(format!("bad spotify url: {error}")))?;
     WebviewWindowBuilder::new(&app, SPOTIFY_WINDOW, WebviewUrl::External(url))
-        .title("Вход в Spotify")
+        .title(i18n::tr("Вход в Spotify"))
         .inner_size(460.0, 720.0)
         .min_inner_size(360.0, 520.0)
         .resizable(true)
@@ -508,7 +509,7 @@ async fn auth_open_signin(
         .parse()
         .map_err(|_| Error::io("Некорректный адрес входа"))?;
     WebviewWindowBuilder::new(&app, SIGNIN_WINDOW, WebviewUrl::External(url))
-        .title("Вход в Google")
+        .title(i18n::tr("Вход в Google"))
         .inner_size(480.0, 760.0)
         .min_inner_size(380.0, 560.0)
         .resizable(true)
@@ -974,6 +975,15 @@ async fn settings_get(state: tauri::State<'_, Arc<AppState>>) -> Result<Settings
     Ok(state.settings.get())
 }
 
+/// Records the interface language the frontend picked, so the tray label, the
+/// window titles created here and every message built in Rust follow it.
+#[tauri::command]
+fn set_interface_language(app: tauri::AppHandle, language: String) -> Result<()> {
+    i18n::set_language(&language);
+    quick_player::retitle(&app);
+    Ok(())
+}
+
 #[tauri::command]
 async fn settings_set(
     state: tauri::State<'_, Arc<AppState>>,
@@ -1222,6 +1232,7 @@ pub fn run() {
             auth_sign_out,
             settings_get,
             settings_set,
+            set_interface_language,
             #[cfg(desktop)]
             discord_presence_get,
             #[cfg(desktop)]

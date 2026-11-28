@@ -27,7 +27,7 @@ function describe(progress: SpotifyImportProgress | null): string {
   const stage = progress ? STAGE_TEXT[progress.stage] : t("Готовимся");
   if (!progress || progress.total === 0) return `${stage}…`;
   if (progress.stage !== "match" && progress.stage !== "add") return `${stage}…`;
-  return `${stage} — ${progress.done} из ${progress.total}`;
+  return `${stage} — ${progress.done} ${t("из")} ${progress.total}`;
 }
 
 export function SpotifyImportDialog({ open, onClose, onImported, onCheckTransfer }: Props) {
@@ -80,7 +80,7 @@ export function SpotifyImportDialog({ open, onClose, onImported, onCheckTransfer
     });
     const subscribed = listener.current;
     void subscribed.catch((thrown) => {
-      if (session.current === generation) setError(`Не удалось подключить прогресс импорта: ${String(thrown)}`);
+      if (session.current === generation) setError(`${t("Не удалось подключить прогресс импорта")}: ${String(thrown)}`);
     });
     void api
       .spotifyStatus()
@@ -342,7 +342,7 @@ export function SpotifyImportDialog({ open, onClose, onImported, onCheckTransfer
               {result.cover
                 ? t("Обложка перенесена")
                 : result.coverError
-                  ? `Обложку поставить не удалось: ${result.coverError}`
+                  ? `${t("Обложку поставить не удалось")}: ${result.coverError}`
                   : t("Без обложки")}
             </div>
             {result.unmatched.length > 0 ? (

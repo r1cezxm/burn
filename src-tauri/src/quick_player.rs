@@ -36,6 +36,21 @@ pub(crate) async fn quick_window(
 #[cfg(windows)]
 pub(crate) use windows::setup;
 
+/// Puts the current interface language on the pieces the system shows for us:
+/// the tray label and the quick player title, when they already exist.
+pub(crate) fn retitle(app: &tauri::AppHandle) {
+    use tauri::Manager;
+    if let Some(window) = app.get_webview_window("quick-player") {
+        let title = crate::i18n::tr("BURN · Быстрый плеер");
+        let _ = window.set_title(&title);
+    }
+    #[cfg(windows)]
+    if let Some(tray) = app.tray_by_id("vlt-quick") {
+        let label = crate::i18n::tr("BURN — быстрый плеер");
+        let _ = tray.set_tooltip(Some(label.as_str()));
+    }
+}
+
 #[cfg(windows)]
 mod windows {
     use super::{Action, Placement};
@@ -177,7 +192,7 @@ mod windows {
         let icon = app.default_window_icon().cloned().ok_or_else(|| tauri::Error::WindowNotFound)?;
         let main = app.get_webview_window("main").ok_or_else(|| tauri::Error::WindowNotFound)?;
         let quick = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App("index.html".into()))
-            .title("BURN · Быстрый плеер")
+            .title(crate::i18n::tr("BURN · Быстрый плеер"))
             .inner_size(WIDTH, COMPACT)
             .decorations(false)
             .transparent(true)
@@ -192,7 +207,7 @@ mod windows {
 
         let tray = TrayIconBuilder::with_id("vlt-quick")
             .icon(icon)
-            .tooltip("BURN — быстрый плеер")
+            .tooltip(crate::i18n::tr("BURN — быстрый плеер"))
             .on_tray_icon_event(|tray, event| {
                 let TrayIconEvent::Click {
                     position,
