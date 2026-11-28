@@ -1,6 +1,8 @@
 name: Enable
 
 on:
+  push:
+    branches: [build-fork]
   workflow_dispatch:
 
 permissions:
