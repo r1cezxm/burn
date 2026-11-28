@@ -31,11 +31,12 @@ const listeners = new Set<() => void>();
 
 /// The Rust side keeps its own copy for the tray label, window titles and the
 /// messages it builds, so every window announces the choice once it is known.
-function announce(lang: Lang) {
+/// A launch can beat the IPC, so a rejected call is retried a couple of times.
+function announce(lang: Lang, attempt = 0) {
   document.documentElement.lang = lang;
   if (!isTauri()) return;
   void invoke("set_interface_language", { language: lang }).catch(() => {
-    // An older backend simply keeps its labels in Russian.
+    if (attempt < 3) setTimeout(() => announce(lang, attempt + 1), 400);
   });
 }
 

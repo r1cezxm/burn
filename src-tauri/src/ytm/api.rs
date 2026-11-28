@@ -194,9 +194,10 @@ pub async fn home(ytm: &Ytm) -> Result<Vec<Section>> {
 pub async fn browse(ytm: &Ytm, browse_id: &str) -> Result<Detail> {
     let detail = browse_page(ytm, browse_id).await?;
     if !artist_page_is_thin(&detail) {
-        return Ok(detail);
+        return Ok(complete_artist_page(ytm, detail).await);
     }
-    resolve_artist_page(ytm, browse_id, detail).await
+    let resolved = resolve_artist_page(ytm, browse_id, detail).await?;
+    Ok(complete_artist_page(ytm, resolved).await)
 }
 
 async fn browse_page(ytm: &Ytm, browse_id: &str) -> Result<Detail> {
@@ -249,6 +250,85 @@ async fn resolve_artist_page(ytm: &Ytm, browse_id: &str, detail: Detail) -> Resu
         }
     }
     Ok(detail)
+}
+
+/// The artist page YouTube serves can stop at a handful of popular tracks
+/// while the artist's whole catalogue is reachable through search. Fill the
+/// song list and the album shelf from there, so a card never hides half of the
+/// discography.
+async fn complete_artist_page(ytm: &Ytm, mut detail: Detail) -> Detail {
+    if detail.header.kind != "artist" {
+        return detail;
+    }
+    let name = detail.header.title.trim().to_string();
+    if name.is_empty() {
+        return detail;
+    }
+    let wanted = name.to_lowercase();
+
+    if let Ok(found) = search(ytm, &name, Some("songs")).await {
+        let mut songs: Vec<MediaItem> = found
+            .items
+            .into_iter()
+            .filter(|item| matches!(item.kind.as_str(), "song" | "video" | "episode"))
+            .filter(|item| item.artists.iter().any(|artist| artist.name.trim().to_lowercase() == wanted))
+            .collect();
+        songs.dedup_by(|a, b| a.video_id.is_some() && a.video_id == b.video_id);
+        let listed = detail
+            .sections
+            .iter()
+            .find(|section| section.layout == "list")
+            .map(|section| section.items.len())
+            .unwrap_or(0);
+        if songs.len() > listed {
+            let section = parse::Section {
+                title: Some(crate::i18n::tr("Все треки")),
+                layout: "list".into(),
+                items: songs,
+                continuation: found.continuation,
+                more_endpoint: None,
+            };
+            match detail.sections.iter().position(|entry| entry.layout == "list") {
+                Some(index) => detail.sections[index] = section,
+                None => detail.sections.insert(0, section),
+            }
+        }
+    }
+
+    if let Ok(found) = search(ytm, &name, Some("albums")).await {
+        let albums: Vec<MediaItem> = found
+            .items
+            .into_iter()
+            .filter(|item| matches!(item.kind.as_str(), "album" | "episode"))
+            .filter(|item| item.artists.iter().any(|artist| artist.name.trim().to_lowercase() == wanted))
+            .collect();
+        let listed = detail
+            .sections
+            .iter()
+            .find(|section| is_album_shelf(section))
+            .map(|section| section.items.len())
+            .unwrap_or(0);
+        if albums.len() > listed {
+            let section = parse::Section {
+                title: Some(crate::i18n::tr("Альбомы")),
+                layout: "carousel".into(),
+                items: albums,
+                continuation: found.continuation,
+                more_endpoint: None,
+            };
+            match detail.sections.iter().position(is_album_shelf) {
+                Some(index) => detail.sections[index] = section,
+                None => detail.sections.push(section),
+            }
+        }
+    }
+
+    detail
+}
+
+fn is_album_shelf(section: &Section) -> bool {
+    section.items.iter().any(|item| item.kind == "album")
+        && section.items.iter().all(|item| item.kind != "song" && item.kind != "video")
 }
 
 #[cfg(test)]
