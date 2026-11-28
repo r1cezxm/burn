@@ -8,7 +8,7 @@ use tokio::sync::Semaphore;
 use tokio::time::timeout;
 
 use crate::error::{Error, Result};
-use crate::{ytm, AppState};
+use crate::{i18n, ytm, AppState};
 
 const RELAY_HTML: &str = include_str!("clip.html");
 const LOOKUP_TIMEOUT: Duration = Duration::from_secs(24);
@@ -53,7 +53,10 @@ pub async fn start_clip_embed(video_id: String, channel: String) -> Result<Strin
     let html = RELAY_HTML
         .replace("__CLIP_CHANNEL__", &channel)
         .replace("__CLIP_ID__", &video_id)
-        .replace("__CLIP_ORIGIN__", &origin);
+        .replace("__CLIP_ORIGIN__", &origin)
+        .replace("__CLIP_LANG__", if i18n::is_ukrainian() { "uk" } else { "ru" })
+        .replace("__CLIP_TITLE__", &i18n::tr("Клип YouTube"))
+        .replace("__CLIP_IFRAME_TITLE__", &i18n::tr("Видеоплеер YouTube"));
     let csp = format!(
         "default-src 'none'; script-src 'nonce-{channel}' https://www.youtube.com; \
          style-src 'unsafe-inline'; frame-src https://www.youtube.com; base-uri 'none'; \
