@@ -1,0 +1,51 @@
+name: Enable
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows-x64:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+          key: unsigned-x86_64-pc-windows-msvc
+
+      - run: node .github/scripts/release.mjs check
+      - run: node .github/scripts/release.mjs test
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: cargo test --manifest-path src-tauri/Cargo.toml --workspace --locked --target x86_64-pc-windows-msvc
+      - name: Disable updater signing for unsigned CI
+        run: node .github/scripts/release.mjs ci-config
+      - name: Compile and bundle without signing secrets
+        uses: tauri-apps/tauri-action@v1
+        with:
+          args: --ci --no-sign --config ci-tauri.json --target x86_64-pc-windows-msvc --bundles nsis -- --locked
+
+      - name: Publish unsigned installer as a release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $exe = Get-ChildItem "src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe" | Select-Object -First 1
+          Write-Host "Bundle: $($exe.FullName)"
+          gh release delete unsigned-build --repo ${{ github.repository }} --yes --cleanup-tag 2>$null
+          gh release create unsigned-build --repo ${{ github.repository }} `
+            --title "Burn 0.1.5 — unc signed build" `
+            --notes "Unsigned Windows build from the fork branch. Windows will warn about an unknown publisher." `
+            "$($exe.FullName)"
