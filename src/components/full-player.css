@@ -1010,36 +1010,22 @@
   color: var(--text);
 }
 
+/* The line being sung is the only one at full brightness, and it grows and
+   thickens a little so the eye lands on it the way it does in Spotify. The
+   previous fill clipped a gradient to the glyphs, but the variables it read
+   lived on a word span the component never renders, so the whole line came out
+   transparent and left a hole where the current lyric should be. */
 .full-player .fp-karaoke-lines li[data-state="active"] .fp-karaoke-line {
   color: #fff;
+  font-size: clamp(22.5px, 3.75vw, 49px);
+  font-weight: 800;
+  transition: color 260ms ease, font-size 260ms ease;
 }
 
-/* The fill is a gradient clipped to the glyphs, so the highlight glides
-   through a word instead of stepping at each frame. */
-/* The whole line that is playing is bright white; the part the voice has
-   already reached carries the accent, so the karaoke sweep stays visible
-   without dimming the line. */
-.full-player .fp-karaoke-word {
-  --karaoke: 0%;
-  --karaoke-sung: rgb(var(--tint-rgb));
-  --karaoke-unsung: #fff;
-  display: inline;
-}
-
-.full-player .fp-karaoke-word[data-active] {
-  background-image: linear-gradient(90deg, var(--karaoke-sung) var(--karaoke), #fff var(--karaoke));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.full-player .fp-karaoke-lines li[data-state="active"]
-  .fp-karaoke-line:not(:has(.fp-karaoke-word))
-  .fp-karaoke-text {
-  background-image: linear-gradient(90deg, var(--karaoke-sung) var(--karaoke), #fff var(--karaoke));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.full-player .fp-karaoke-lines li[data-state="active"] .fp-karaoke-text {
+  background: none;
+  color: inherit;
+  -webkit-text-fill-color: currentColor;
 }
 
 .full-player .fp-karaoke-foot {
