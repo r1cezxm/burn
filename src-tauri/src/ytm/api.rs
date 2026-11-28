@@ -192,10 +192,63 @@ pub async fn home(ytm: &Ytm) -> Result<Vec<Section>> {
 }
 
 pub async fn browse(ytm: &Ytm, browse_id: &str) -> Result<Detail> {
+    let detail = browse_page(ytm, browse_id).await?;
+    if !artist_page_is_thin(&detail) {
+        return Ok(detail);
+    }
+    resolve_artist_page(ytm, browse_id, detail).await
+}
+
+async fn browse_page(ytm: &Ytm, browse_id: &str) -> Result<Detail> {
     let response = ytm
         .request("browse", json!({ "browseId": browse_id }))
         .await?;
     browse_detail(&response, browse_id)
+}
+
+/// Cards in search results sometimes point at the artist's plain YouTube
+/// channel rather than at the artist page. That page has a shorter header and
+/// carries none of the songs, so the artist's catalogue looks empty until the
+/// card is opened from a track instead.
+fn artist_page_is_thin(detail: &Detail) -> bool {
+    detail.header.kind == "artist"
+        && !detail
+            .sections
+            .iter()
+            .any(|section| section.layout == "list" && !section.items.is_empty())
+}
+
+/// Looks the artist up by name and swaps in the page that lists songs, keeping
+/// the original when no such page turns up.
+async fn resolve_artist_page(ytm: &Ytm, browse_id: &str, detail: Detail) -> Result<Detail> {
+    let name = detail.header.title.trim().to_string();
+    if name.is_empty() {
+        return Ok(detail);
+    }
+    let Ok(found) = search(ytm, &name, Some("artists")).await else {
+        return Ok(detail);
+    };
+    let wanted = name.to_lowercase();
+    let candidates = found
+        .top
+        .iter()
+        .chain(found.items.iter())
+        .filter(|item| item.kind == "artist")
+        .filter(|item| item.title.trim().to_lowercase() == wanted)
+        .filter_map(|item| item.browse_id.as_deref())
+        .filter(|candidate| *candidate != browse_id);
+    for candidate in candidates {
+        let Ok(page) = browse_page(ytm, candidate).await else {
+            continue;
+        };
+        if artist_page_is_thin(&page) {
+            continue;
+        }
+        if page.header.title.trim().to_lowercase() == wanted {
+            return Ok(page);
+        }
+    }
+    Ok(detail)
 }
 
 #[cfg(test)]
@@ -208,6 +261,21 @@ fn public_artist_with_a_sign_in_button_stays_readable() {
     assert_eq!(browse_detail(&response, "UCfixture").unwrap().header.title, "Clonnex");
     let sign_in = json!({"contents":{"buttonRenderer":{"navigationEndpoint":{"signInEndpoint":{}}}}});
     assert!(matches!(browse_detail(&sign_in, "VLprivate"), Err(Error::Auth(_))));
+}
+
+#[cfg(test)]
+#[test]
+fn an_artist_page_without_songs_counts_as_thin() {
+    let mut detail = Detail::default();
+    detail.header.kind = "artist".into();
+    detail.header.title = "Clonnex".into();
+    let album = MediaItem { kind: "album".into(), title: "Дим".into(), ..Default::default() };
+    detail.sections.push(Section { layout: "carousel".into(), items: vec![album], ..Default::default() });
+    assert!(artist_page_is_thin(&detail));
+
+    let song = MediaItem { kind: "song".into(), title: "УБЛЮДКИ".into(), ..Default::default() };
+    detail.sections.push(Section { layout: "list".into(), items: vec![song], ..Default::default() });
+    assert!(!artist_page_is_thin(&detail));
 }
 
 fn browse_detail(response: &Value, browse_id: &str) -> Result<Detail> {
