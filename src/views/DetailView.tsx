@@ -6,7 +6,7 @@ import { LiquidWaveSpinner } from "../components/ui/liquid-spinner";
 import { Shelf } from "../components/Shelf";
 import { useLibrary } from "../library";
 import { usePlayback } from "../player";
-import type { Detail, ItemKind, MediaItem } from "../types";
+import type { Detail, ItemKind, MediaItem, SectionMore } from "../types";
 import { Cover } from "../ui/cover";
 import { favoriteKey, kindLabels } from "../ui/format";
 import { ArtistNames } from "../ui/artist-links";
@@ -92,6 +92,39 @@ export function DetailView({ browseId, fallbackTitle, onOpen, onBack }: Props) {
                       continuation: page.continuation,
                     }
                   : section,
+              ),
+            }
+          : current,
+      );
+    } catch (failure) {
+      if (requestRef.current === token) {
+        setMoreErrors((current) => ({ ...current, [index]: failure instanceof ApiFailure ? failure.message : String(failure) }));
+      }
+    } finally {
+      if (requestRef.current === token) {
+        moreRequests.current.delete(index);
+        setLoadingMore(new Set(moreRequests.current));
+      }
+    }
+  }, []);
+
+  const showAll = useCallback(async (index: number, more: SectionMore) => {
+    if (moreRequests.current.has(index)) return;
+    const token = requestRef.current;
+    moreRequests.current.add(index);
+    setLoadingMore(new Set(moreRequests.current));
+    setMoreErrors((current) => ({ ...current, [index]: null }));
+    try {
+      const page = await api.browseMoreLink(more.browseId, more.params);
+      if (requestRef.current !== token) return;
+      const items = page.sections.flatMap((section) => section.items);
+      const continuation = page.sections.find((section) => section.continuation)?.continuation ?? null;
+      setDetail((current) =>
+        current
+          ? {
+              ...current,
+              sections: current.sections.map((section, sectionIndex) =>
+                sectionIndex === index ? { ...section, items, continuation, more: null } : section,
               ),
             }
           : current,
@@ -226,12 +259,22 @@ export function DetailView({ browseId, fallbackTitle, onOpen, onBack }: Props) {
       {header.description ? <p className="hero-description">{header.description}</p> : null}
 
       {sections.map((section, index) => {
-        if (section.items.length === 0 && !section.continuation) return null;
+        const more = section.more ?? null;
+        if (section.items.length === 0 && !section.continuation && !more) return null;
         return (
           <section className="block" key={`${section.title ?? "section"}-${index}`}>
-            {section.title ? (
+            {section.title || more ? (
               <div className="block-head">
-                <h2>{section.title}</h2>
+                {section.title ? <h2>{section.title}</h2> : null}
+                {more ? (
+                  <button
+                    className="ghost-button"
+                    disabled={loadingMore.has(index)}
+                    onClick={() => void showAll(index, more)}
+                  >
+                    {loadingMore.has(index) ? "Загрузка…" : "Показать все"}
+                  </button>
+                ) : null}
               </div>
             ) : null}
             <Shelf

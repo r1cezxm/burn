@@ -89,6 +89,8 @@ export const api = {
   home: () => call<Section[]>("home"),
   browse: (browseId: string) => call<Detail>("browse", { browseId }),
   browseMore: (continuation: string) => call<Section>("browse_more", { continuation }),
+  browseMoreLink: (browseId: string, params: string | null) =>
+    call<Detail>("browse_more_link", { browseId, params }),
   libraryPlaylists: () => call<Section[]>("library_playlists").then((sections) => sections.map((section) => ({
     ...section,
     items: section.items.map((item) => item.playlistId === "LM" || item.browseId === "VLLM"

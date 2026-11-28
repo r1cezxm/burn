@@ -113,6 +113,15 @@ async fn browse_more(
 }
 
 #[tauri::command]
+async fn browse_more_link(
+    state: tauri::State<'_, Arc<AppState>>,
+    browse_id: String,
+    params: Option<String>,
+) -> Result<Detail> {
+    api::browse_more_link(&state.ytm, &browse_id, params.as_deref()).await
+}
+
+#[tauri::command]
 async fn library_playlists(state: tauri::State<'_, Arc<AppState>>) -> Result<Vec<Section>> {
     api::library_playlists(&state.ytm).await
 }
@@ -1049,6 +1058,7 @@ pub fn run() {
             home,
             browse,
             browse_more,
+            browse_more_link,
             library_playlists,
             library_albums,
             library_artists,

@@ -74,11 +74,17 @@ export interface FavoritesSyncReport {
   removed: number;
 }
 
+export interface SectionMore {
+  browseId: string;
+  params: string | null;
+}
+
 export interface Section {
   title: string | null;
   layout: "carousel" | "grid" | "list";
   items: MediaItem[];
   continuation: string | null;
+  more?: SectionMore | null;
 }
 
 export interface DetailHeader {

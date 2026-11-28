@@ -26,6 +26,16 @@ pub struct MediaItem {
     pub album: Option<ItemRef>,
 }
 
+/// The "show all" button in a shelf header. It opens a browse page rather than
+/// continuing the current one, so it carries a browse id and its params instead
+/// of a continuation token.
+#[derive(Serialize, Clone, Debug, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct MoreLink {
+    pub browse_id: String,
+    pub params: Option<String>,
+}
+
 #[derive(Serialize, Clone, Debug, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct Section {
@@ -34,6 +44,7 @@ pub struct Section {
     pub layout: String,
     pub items: Vec<MediaItem>,
     pub continuation: Option<String>,
+    pub more: Option<MoreLink>,
 }
 
 #[derive(Serialize, Clone, Debug, Default)]
@@ -267,6 +278,29 @@ fn continuation_at(node: &Value) -> Option<String> {
         .map(str::to_string)
 }
 
+/// The "show all" target of a carousel header. Artist pages put the full
+/// discography behind this button instead of a continuation, so a carousel that
+/// only exposes `moreContentButton` otherwise looks like a complete list.
+fn more_link_at(shelf: &Value) -> Option<MoreLink> {
+    let button = shelf.pointer(
+        "/header/musicCarouselShelfBasicHeaderRenderer/moreContentButton",
+    )?;
+    let endpoint = find_value(button, "browseEndpoint")?;
+    let browse_id = endpoint
+        .get("browseId")
+        .and_then(Value::as_str)
+        .filter(|id| !id.is_empty())?
+        .to_string();
+    Some(MoreLink {
+        browse_id,
+        params: endpoint
+            .get("params")
+            .and_then(Value::as_str)
+            .filter(|params| !params.is_empty())
+            .map(str::to_string),
+    })
+}
+
 // ---------------------------------------------------------------- list items
 
 /// `musicResponsiveListItemRenderer` — the row used by search, shelves and track lists.
@@ -487,6 +521,7 @@ fn parse_shelf(section: &Value, out: &mut Vec<Section>) {
                 layout: "carousel".into(),
                 items,
                 continuation: continuation_at(shelf),
+                more: more_link_at(shelf),
             });
         }
         return;
@@ -500,6 +535,7 @@ fn parse_shelf(section: &Value, out: &mut Vec<Section>) {
                 layout: "list".into(),
                 items,
                 continuation: continuation_at(shelf),
+                more: None,
             });
         }
         return;
@@ -513,6 +549,7 @@ fn parse_shelf(section: &Value, out: &mut Vec<Section>) {
                 layout: "list".into(),
                 items,
                 continuation: continuation_at(shelf),
+                more: None,
             });
         }
         return;
@@ -531,6 +568,7 @@ fn parse_shelf(section: &Value, out: &mut Vec<Section>) {
                 layout: "grid".into(),
                 items,
                 continuation: continuation_at(grid),
+                more: None,
             });
         }
         return;
@@ -596,6 +634,7 @@ pub fn continuation_page(response: &Value) -> Section {
             layout: "list".into(),
             items: Vec::new(),
             continuation: continuation_at(list),
+            more: None,
         };
         for child in list
             .get("contents")
@@ -626,6 +665,7 @@ pub fn continuation_page(response: &Value) -> Section {
             layout: "list".into(),
             items: parse_responsive_list(list.get("contents")),
             continuation: continuation_at(list),
+            more: None,
         };
     }
     if let Some(grid) = contents.and_then(|c| c.get("gridContinuation")) {
@@ -639,6 +679,7 @@ pub fn continuation_page(response: &Value) -> Section {
             layout: "grid".into(),
             items,
             continuation: continuation_at(grid),
+            more: None,
         };
     }
     Section::default()
@@ -1781,5 +1822,42 @@ mod lyrics_tests {
             lyrics_page(&response).plain.as_deref(),
             Some("Текст песни целиком")
         );
+    }
+}
+
+#[cfg(test)]
+mod more_link_tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn carousel_header_more_button_becomes_a_browse_link() {
+        let shelf = json!({
+            "header": {"musicCarouselShelfBasicHeaderRenderer": {
+                "title": {"runs": [{"text": "Singles & EPs"}]},
+                "moreContentButton": {"buttonRenderer": {
+                    "text": {"runs": [{"text": "More"}]},
+                    "navigationEndpoint": {"browseEndpoint": {
+                        "browseId": "MPADUCd325DjnCGYhfs8Beg3wRKw",
+                        "params": "ggMHegUIAhoBAg%3D%3D"
+                    }}
+                }}
+            }},
+            "contents": []
+        });
+        let link = more_link_at(&shelf).expect("more link");
+        assert_eq!(link.browse_id, "MPADUCd325DjnCGYhfs8Beg3wRKw");
+        assert_eq!(link.params.as_deref(), Some("ggMHegUIAhoBAg%3D%3D"));
+    }
+
+    #[test]
+    fn carousel_without_more_button_has_no_link() {
+        let shelf = json!({
+            "header": {"musicCarouselShelfBasicHeaderRenderer": {
+                "title": {"runs": [{"text": "Albums"}]}
+            }},
+            "contents": []
+        });
+        assert!(more_link_at(&shelf).is_none());
     }
 }

@@ -180,9 +180,21 @@ pub async fn home(ytm: &Ytm) -> Result<Vec<Section>> {
 }
 
 pub async fn browse(ytm: &Ytm, browse_id: &str) -> Result<Detail> {
-    let response = ytm
-        .request("browse", json!({ "browseId": browse_id }))
-        .await?;
+    browse_page(ytm, browse_id, None).await
+}
+
+/// Opens the page behind a shelf's "show all" button: the same browse id as the
+/// page it sits on, plus the params that select the complete list.
+pub async fn browse_more_link(ytm: &Ytm, browse_id: &str, params: Option<&str>) -> Result<Detail> {
+    browse_page(ytm, browse_id, params).await
+}
+
+async fn browse_page(ytm: &Ytm, browse_id: &str, params: Option<&str>) -> Result<Detail> {
+    let mut body = json!({ "browseId": browse_id });
+    if let Some(params) = params.filter(|params| !params.is_empty()) {
+        body["params"] = json!(params);
+    }
+    let response = ytm.request("browse", body).await?;
     if is_sign_in_page(&response) {
         return Err(Error::Auth(
             "Войдите через Google, чтобы открыть этот плейлист".into(),
