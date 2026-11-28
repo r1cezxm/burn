@@ -18,7 +18,7 @@ export function MediaCard({ item, onOpen, onPlay }: Props) {
   return (
     <div className="card">
       <div className={`card-cover ${item.kind === "artist" ? "round" : ""}`}>
-        <button className="card-open" aria-label={`Открыть: ${item.title}`} onClick={() => onOpen(item)}>
+        <button className="card-open" aria-label={`${t("Открыть")}: ${item.title}`} onClick={() => onOpen(item)}>
           <Cover src={bigThumb(item)} alt="" />
         </button>
         {item.videoId ? (

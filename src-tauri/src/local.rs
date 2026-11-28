@@ -888,7 +888,7 @@ fn read_track(path: &Path, root: &str) -> LocalTrack {
     let file_stem = path
         .file_stem()
         .map(|value| value.to_string_lossy().to_string())
-        .unwrap_or_else(|| "Без названия".into());
+        .unwrap_or_else(|| crate::i18n::tr("Без названия"));
 
     let mut track = LocalTrack {
         id,

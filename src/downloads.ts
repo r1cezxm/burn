@@ -57,8 +57,8 @@ export function downloadLine(
     const received = running.reduce((sum, entry) => sum + entry.received, 0);
     const total = running.reduce((sum, entry) => sum + (entry.total ?? entry.received), 0);
     const percent = total > 0 ? Math.min(99, Math.round((received / total) * 100)) : null;
-    return percent === null ? `Скачиваем ${running.length}…` : `Скачиваем ${percent}%`;
+    return percent === null ? `${t("Скачиваем")} ${running.length}…` : `${t("Скачиваем")} ${percent}%`;
   }
   if (count === 0) return t("Скачается само, когда добавите трек в избранное");
-  return `Скачано ${count} · ${formatBytes(bytes)} — играет без интернета`;
+  return `${t("Скачано")} ${count} · ${formatBytes(bytes)} — ${t("играет без интернета")}`;
 }

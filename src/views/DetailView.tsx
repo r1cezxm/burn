@@ -147,7 +147,7 @@ export function DetailView({ browseId, fallbackTitle, onOpen, onBack }: Props) {
         {back}
         <LiquidWaveSpinner
           size="md"
-          words={[`Загружаем ${fallbackTitle}…`, t("Собираем треки…"), t("Почти готово…")]}
+          words={[`${t("Загружаем")} ${fallbackTitle}…`, t("Собираем треки…"), t("Почти готово…")]}
         />
       </div>
     );

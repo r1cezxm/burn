@@ -167,7 +167,7 @@ function ClipSession({ videoId, title, kind, track, audio, onClose, onRetry }: C
           className="clip-mode__player"
           ref={iframe}
           src={player.url}
-          title={`Клип: ${title}`}
+          title={`${t("Клип")}: ${title}`}
           sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
           allow="autoplay; encrypted-media; fullscreen"
           allowFullScreen

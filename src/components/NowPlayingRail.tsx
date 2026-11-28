@@ -80,9 +80,9 @@ function RailArtist({ artist }: { artist?: ItemRef }) {
             type="button"
             className="npr-artist-identity npr-artist-route"
             ref={routeRef}
-            aria-label={`Открыть исполнителя: ${name}`}
+            aria-label={`${t("Открыть исполнителя")}: ${name}`}
             aria-describedby={meta ? metaId : undefined}
-            title={`Открыть исполнителя: ${name}`}
+            title={`${t("Открыть исполнителя")}: ${name}`}
             onClick={() => navigate({ browseId: artistId, name })}
           >
             {identity}
@@ -208,7 +208,7 @@ export function NowPlayingRail({ open, onToggle, onOpen }: Props) {
                     type="button"
                     className="npr-album"
                     onClick={() => onOpen({ ...current, kind: "album", browseId: album.browseId, title: album.name })}
-                    aria-label={`Открыть альбом: ${album.name}`}
+                    aria-label={`${t("Открыть альбом")}: ${album.name}`}
                     title={album.name}
                   >
                     <Disc3 size={14} strokeWidth={1.7} aria-hidden="true" />

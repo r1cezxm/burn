@@ -201,7 +201,7 @@ export function LocalLibraryTab({ onOpen, onOpenLocalSettings }: Props) {
       <div className="block-head local-tools" ref={header}>
         <h2>{t("На этом компьютере")}</h2>
         <span className="block-count">
-          {query ? (page ? `${page.total.toLocaleString("ru-RU")} из ${page.libraryTotal.toLocaleString("ru-RU")}` : "…")
+          {query ? (page ? `${page.total.toLocaleString("ru-RU")} ${t("из")} ${page.libraryTotal.toLocaleString("ru-RU")}` : "…")
             : (page?.libraryTotal ?? status.total).toLocaleString("ru-RU")}
         </span>
         <div className="local-filter-box">

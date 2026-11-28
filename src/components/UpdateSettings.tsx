@@ -8,7 +8,7 @@ function statusText(state: UpdaterState): string {
   switch (state.phase) {
     case "checking": return t("Проверяем обновления…");
     case "current": return t("Установлена актуальная версия BURN.");
-    case "available": return `Доступна BURN ${state.info?.version ?? ""}`;
+    case "available": return `${t("Доступна BURN")} ${state.info?.version ?? ""}`;
     case "downloading": return t("Загружаем обновление BURN…");
     case "installing": return t("Устанавливаем подписанное обновление…");
     case "installed": return t("Обновление установлено. Перезапустите BURN.");
@@ -19,8 +19,8 @@ function statusText(state: UpdaterState): string {
 }
 
 function downloadText(downloaded: number, total: number | null): string {
-  const size = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(1)} МБ`;
-  return total ? `${size(downloaded)} из ${size(total)}` : size(downloaded);
+  const size = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(1)} ${t("МБ")}`;
+  return total ? `${size(downloaded)} ${t("из")} ${size(total)}` : size(downloaded);
 }
 
 export function UpdateSettings() {
@@ -57,7 +57,7 @@ export function UpdateSettings() {
       {confirmingInstall || confirmingRestart ? (
         <div className="updater-confirm" role="group" aria-label={confirmingInstall ? t("Подтверждение установки обновления") : t("Подтверждение перезапуска")}>
           <p>{confirmingInstall
-            ? `Загрузить и установить BURN ${state.info?.version}? На Windows приложение закроется для установки и запустится снова. Воспроизведение прервётся.`
+            ? `${t("Загрузить и установить BURN")} ${state.info?.version}? ${t("На Windows приложение закроется для установки и запустится снова. Воспроизведение прервётся.")}`
             : t("Перезапустить BURN сейчас? Воспроизведение прервётся.")}</p>
           <div className="actions-row">
             <button className="ghost-button" onClick={() => setConfirmation(null)} autoFocus>{t("Отмена")}</button>

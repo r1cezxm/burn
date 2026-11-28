@@ -362,7 +362,7 @@ export function LibraryView({
                         className="archive-open"
                         disabled={!item.browseId}
                         onClick={() => onOpen(item)}
-                        aria-label={`Открыть треки: ${entry.title}`}
+                        aria-label={`${t("Открыть треки")}: ${entry.title}`}
                       >
                         <Cover className="archive-playlist-cover" src={entry.thumbs[entry.thumbs.length - 1]} />
                         <span className="card-text">
@@ -376,7 +376,7 @@ export function LibraryView({
                         className="archive-restore"
                         onClick={() => void restorePlaylist(entry.id)}
                         title={t("Вернуть в боковой список и убрать из архива")}
-                        aria-label={`Вернуть из архива: ${entry.title}`}
+                        aria-label={`${t("Вернуть из архива")}: ${entry.title}`}
                       >
                         <ArchiveRestore size={12} strokeWidth={1.8} />{t("Вернуть")}</button>
                     </div>

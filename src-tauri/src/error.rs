@@ -42,7 +42,7 @@ impl Error {
 
 impl std::fmt::Display for Error {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(self.message())
+        f.write_str(&crate::i18n::tr(self.message()))
     }
 }
 
@@ -81,7 +81,7 @@ impl From<std::io::Error> for Error {
 impl Serialize for Error {
     fn serialize<S: Serializer>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error> {
         let mut s = serializer.serialize_struct("Error", 3)?;
-        s.serialize_field("message", self.message())?;
+        s.serialize_field("message", &crate::i18n::tr(self.message()))?;
         s.serialize_field("needsAuth", &self.needs_auth())?;
         s.serialize_field("needsPlayer", &self.needs_player())?;
         s.end()

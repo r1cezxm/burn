@@ -244,7 +244,7 @@ export function LibraryProvider({ auth, onToast, children }: Props) {
       refreshPlaylists();
     } catch (error) {
       if (currentAccount.current !== accountKey) return;
-      setFavoriteSync((current) => ({ ...current, state: "error", message: `${error instanceof Error ? error.message : String(error)} Местные сердечки сохранены.` }));
+      setFavoriteSync((current) => ({ ...current, state: "error", message: `${error instanceof Error ? error.message : String(error)} ${t("Местные сердечки сохранены.")}` }));
     } finally {
       syncRunning.current = false;
       if (syncAgain.current) syncSchedule.current();
@@ -300,7 +300,7 @@ export function LibraryProvider({ auth, onToast, children }: Props) {
       try {
         await api.createPlaylist(name, videoId);
         refreshPlaylists();
-        onToast(`Плейлист «${name}» создан`);
+        onToast(`${t("Плейлист «")}${name}${t("» создан")}`);
         return true;
       } catch (error) {
         onToast(error instanceof ApiFailure ? error.message : String(error), "error");
