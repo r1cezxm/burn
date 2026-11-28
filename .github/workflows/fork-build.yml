@@ -46,6 +46,6 @@ jobs:
           Write-Host "Bundle: $($exe.FullName)"
           gh release delete unsigned-build --repo ${{ github.repository }} --yes --cleanup-tag 2>$null
           gh release create unsigned-build --repo ${{ github.repository }} `
-            --title "Burn 0.1.5 — unc signed build" `
+            --title "Burn 0.1.5 — unsigned build" `
             --notes "Unsigned Windows build from the fork branch. Windows will warn about an unknown publisher." `
             "$($exe.FullName)"
