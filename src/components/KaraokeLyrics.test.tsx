@@ -72,6 +72,18 @@ describe("KaraokeLyrics", () => {
     expect(onSeek).toHaveBeenCalledExactlyOnceWith(9);
   });
 
+  it("brings the text forward by hand and remembers the nudge", async () => {
+    await render(8.9);
+    const active = () => host.querySelector('.fp-karaoke-lines li[data-state="active"]')?.textContent;
+    expect(active()).toContain("three");
+
+    const [earlier] = host.querySelectorAll<HTMLButtonElement>(".fp-karaoke-nudge");
+    await act(async () => earlier.click());
+
+    expect(active()).toContain("four");
+    expect(window.localStorage.getItem("burn.lyricsShift.aaaaaaaaaaa")).toBe("250");
+  });
+
   it("shows each line whole: no word spans, no fill to wait for", async () => {
     await render(1.5);
     expect(host.querySelectorAll(".fp-karaoke-word")).toHaveLength(0);

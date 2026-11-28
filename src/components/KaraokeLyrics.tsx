@@ -49,6 +49,7 @@ export function KaraokeLyrics({
       <TimedLyrics
         lyrics={lyrics}
         attribution={attribution}
+        trackId={videoId ?? ""}
         progress={progress}
         playing={playing}
         artwork={artwork}
@@ -97,11 +98,32 @@ function LyricGlow({ artwork }: { artwork: string | null }) {
   );
 }
 
+/// Third-party timings are written against one edit of a song and can sit a few
+/// seconds off the recording the app plays, which reads as lyrics that lag. The
+/// shift below is stored per track so a nudge survives a restart.
+const SHIFT_STEP = 250;
+const SHIFT_LIMIT = 5000;
+
+function shiftKey(trackId: string) {
+  return `burn.lyricsShift.${trackId}`;
+}
+
+function readShift(trackId: string): number {
+  try {
+    const value = Number(window.localStorage.getItem(shiftKey(trackId)));
+    if (!Number.isFinite(value)) return 0;
+    return Math.max(-SHIFT_LIMIT, Math.min(SHIFT_LIMIT, Math.round(value)));
+  } catch {
+    return 0;
+  }
+}
+
 function TimedLyrics({
-  lyrics, attribution, progress, playing, artwork, onSeek,
+  lyrics, attribution, trackId, progress, playing, artwork, onSeek,
 }: {
   lyrics: Lyrics;
   attribution: string;
+  trackId: string;
   progress: number;
   playing: boolean;
   artwork: string | null;
@@ -112,6 +134,9 @@ function TimedLyrics({
   const listRef = useRef<HTMLOListElement>(null);
   const lineRefs = useRef(new Map<number, HTMLLIElement>());
   const clock = useRef({ value: progress, at: performance.now() });
+  const [shift, setShift] = useState(() => readShift(trackId));
+  const shiftRef = useRef(shift);
+  shiftRef.current = shift;
   const scrollFrame = useRef(0);
   const [anchorIndex, setAnchorIndex] = useState(() => activeLineIndex(lines, progress * 1000));
   const [padding, setPadding] = useState(0);
@@ -166,7 +191,7 @@ function TimedLyrics({
     const tick = (now: number) => {
       const position = playing ? clock.current.value + (now - clock.current.at) / 1000 : clock.current.value;
       const positionMs = position * 1000;
-      const index = activeLineIndex(lines, positionMs);
+      const index = activeLineIndex(lines, positionMs + shiftRef.current);
       if (!followingRef.current && performance.now() - manualAt.current > 6000) {
         setFollowing(true);
       }
@@ -191,17 +216,38 @@ function TimedLyrics({
     measure();
     const observer = new ResizeObserver(() => {
       measure();
-      if (followingRef.current) glideTo(activeLineIndex(lines, clock.current.value * 1000), false);
+      if (followingRef.current) glideTo(activeLineIndex(lines, clock.current.value * 1000 + shiftRef.current), false);
     });
     observer.observe(viewport);
     return () => observer.disconnect();
   }, [glideTo, lines]);
 
   useLayoutEffect(() => {
-    if (following) glideTo(activeLineIndex(lines, clock.current.value * 1000), false);
+    if (following) glideTo(activeLineIndex(lines, clock.current.value * 1000 + shiftRef.current), false);
     // Position once on mount, before the first frame settles.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // A positive shift shows a line that many milliseconds earlier, so a track
+  // whose timings lag the recording can be brought back in step by hand.
+  const nudge = useCallback((delta: number) => {
+    const next = Math.max(-SHIFT_LIMIT, Math.min(SHIFT_LIMIT, shiftRef.current + delta));
+    if (next === shiftRef.current) return;
+    shiftRef.current = next;
+    setShift(next);
+    try {
+      window.localStorage.setItem(shiftKey(trackId), String(next));
+    } catch {
+      // A webview without storage forgets the nudge on restart.
+    }
+    const index = activeLineIndex(lines, clock.current.value * 1000 + next);
+    setAnchorIndex(index);
+    if (followingRef.current) glideTo(index, true);
+  }, [glideTo, lines, trackId]);
+
+  useEffect(() => {
+    setShift(readShift(trackId));
+  }, [trackId]);
 
   // A stray wheel notch should not park the text off-centre for the rest of
   // the track: following picks itself up again after a short pause.
@@ -223,7 +269,7 @@ function TimedLyrics({
           aria-label={following ? t("К текущей строке") : t("К текущей строке и возобновить автопрокрутку")}
           onClick={() => {
             setFollowing(true);
-            glideTo(activeLineIndex(lines, clock.current.value * 1000), true);
+            glideTo(activeLineIndex(lines, clock.current.value * 1000 + shiftRef.current), true);
           }}
           title={t("Вернуться к текущей строке")}
         >
@@ -301,7 +347,30 @@ function TimedLyrics({
       </div>
       <div className="fp-karaoke-foot">
         <span id="fp-lyrics-help">{t("Выберите строку, чтобы перейти к ней")}</span>
-        <span title={attribution}>{attribution}</span>
+        <div className="fp-karaoke-sync">
+          <button
+            type="button"
+            className="fp-karaoke-nudge"
+            onClick={() => nudge(SHIFT_STEP)}
+            title={t("Текст раньше")}
+            aria-label={t("Сдвинуть текст раньше")}
+          >
+            −
+          </button>
+          <span className="fp-karaoke-shift" aria-live="polite">
+            {shift === 0 ? t("Синхронно") : `${(shift / 1000).toFixed(2)} с`}
+          </span>
+          <button
+            type="button"
+            className="fp-karaoke-nudge"
+            onClick={() => nudge(-SHIFT_STEP)}
+            title={t("Текст позже")}
+            aria-label={t("Сдвинуть текст позже")}
+          >
+            +
+          </button>
+          <span title={attribution}>{attribution}</span>
+        </div>
       </div>
     </section>
   );

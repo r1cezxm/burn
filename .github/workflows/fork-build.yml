@@ -1,5 +1,9 @@
 name: Build demon
 
+# A push builds the installer and keeps it as a workflow artifact, so it can be
+# handed over before anything is published. A push whose commit message carries
+# [publish] also replaces the demon-0.1.8 release with that installer.
+
 on:
   push:
     branches: [build-demon]
@@ -44,7 +48,15 @@ jobs:
         with:
           args: --ci --no-sign --config ci-tauri.json --target x86_64-pc-windows-msvc --bundles nsis -- --locked
 
+      - name: Keep the installer as an artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: demon-0.1.8-windows-x64
+          if-no-files-found: error
+          path: src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe
+
       - name: Publish the installer
+        if: contains(github.event.head_commit.message, '[publish]')
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -52,8 +64,8 @@ jobs:
           $exe = Get-ChildItem "src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe" | Select-Object -First 1
           if (-not $exe) { throw "no installer was produced" }
           Write-Host "Bundle: $($exe.FullName)"
-          gh release delete demon-0.6.1 --repo ${{ github.repository }} --yes --cleanup-tag 2>$null
-          gh release create demon-0.6.1 --repo ${{ github.repository }} `
-            --title "demon 0.6.1" `
-            --notes "Playback uses the signed-in account, the artist discography opens in full, and the interface speaks Ukrainian. Unsigned build: Windows will warn about an unknown publisher." `
+          gh release delete demon-0.1.8 --repo ${{ github.repository }} --yes --cleanup-tag 2>$null
+          gh release create demon-0.1.8 --repo ${{ github.repository }} `
+            --title "demon 0.1.8" `
+            --notes "Karaoke text follows the song and keeps the line being sung on screen, and the whole interface speaks Ukrainian: the frontend toasts and counters, the messages the app builds when a request, import or sign-in fails, and the tray label with the window titles. Unsigned build: Windows will warn about an unknown publisher." `
             "$($exe.FullName)"

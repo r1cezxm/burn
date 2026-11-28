@@ -1,6 +1,6 @@
 [package]
 name = "ytmusicdt"
-version = "0.6.1"
+version = "0.1.8"
 description = "YouTube Music desktop client"
 authors = ["Nikolay Pantseleev"]
 edition = "2021"

@@ -1037,6 +1037,37 @@
   opacity: 0.75;
 }
 
+.full-player .fp-karaoke-sync {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.full-player .fp-karaoke-nudge {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid #ffffff20;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.full-player .fp-karaoke-nudge:hover {
+  border-color: #ffffff45;
+  color: var(--text);
+}
+
+.full-player .fp-karaoke-shift {
+  min-width: 54px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
 .full-player .fp-karaoke-plain {
   padding: clamp(16px, 3vw, 34px);
   border: 0;
