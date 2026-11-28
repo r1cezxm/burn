@@ -10,14 +10,15 @@ import { Cover, TrackCover } from "../ui/cover";
 import { bigThumb, groupByKind, kindSections } from "../ui/format";
 import { youtubeVideoId } from "../ui/youtube-link";
 import { ArtistNames } from "../ui/artist-links";
+import { t } from "../i18n";
 
 const FILTERS: Array<{ value: SearchFilter; label: string }> = [
-  { value: "all", label: "Всё" },
-  { value: "songs", label: "Треки" },
-  { value: "albums", label: "Альбомы" },
-  { value: "artists", label: "Исполнители" },
-  { value: "playlists", label: "Плейлисты" },
-  { value: "videos", label: "Видео" },
+  { value: "all", label: t("Всё") },
+  { value: "songs", label: t("Треки") },
+  { value: "albums", label: t("Альбомы") },
+  { value: "artists", label: t("Исполнители") },
+  { value: "playlists", label: t("Плейлисты") },
+  { value: "videos", label: t("Видео") },
 ];
 
 const HISTORY_KEY = "ytmusicdt.searchHistory";
@@ -146,7 +147,7 @@ export function SearchView({ query, filter, onFilterChange, onOpen }: Props) {
 
   return (
     <div className="view search-view">
-      {!videoId ? <div className="chips" role="group" aria-label="Фильтры поиска">
+      {!videoId ? <div className="chips" role="group" aria-label={t("Фильтры поиска")}>
         {FILTERS.map((option) => (
           <button
             key={option.value}
@@ -162,26 +163,24 @@ export function SearchView({ query, filter, onFilterChange, onOpen }: Props) {
       {!term ? (
         <div className="empty">
           <Search size={23} strokeWidth={1.4} className="empty-glyph" />
-          <div className="empty-title">Что послушаем?</div>
-          <div className="empty-text">Введите название или вставьте ссылку на трек.</div>
+          <div className="empty-title">{t("Что послушаем?")}</div>
+          <div className="empty-text">{t("Введите название или вставьте ссылку на трек.")}</div>
         </div>
       ) : loading ? (
         <LiquidWaveSpinner
           size="md"
-          words={videoId ? ["Открываем трек…"] : ["Ищем музыку…", "Просматриваем результаты…"]}
+          words={videoId ? [t("Открываем трек…")] : [t("Ищем музыку…"), t("Просматриваем результаты…")]}
         />
       ) : error ? (
         <div className="empty">
-          <div className="empty-title">{videoId ? "Не удалось открыть ссылку" : "Поиск не удался"}</div>
+          <div className="empty-title">{videoId ? t("Не удалось открыть ссылку") : t("Поиск не удался")}</div>
           <div className="empty-text">{error}</div>
-          <button className="ghost-button" onClick={() => setReloadKey((key) => key + 1)}>
-            Попробовать снова
-          </button>
+          <button className="ghost-button" onClick={() => setReloadKey((key) => key + 1)}>{t("Попробовать снова")}</button>
         </div>
       ) : results && results.items.length === 0 && !top ? (
         <div className="empty">
-          <div className="empty-title">Ничего не нашлось</div>
-          <div className="empty-text">Попробуйте другую формулировку или другой фильтр.</div>
+          <div className="empty-title">{t("Ничего не нашлось")}</div>
+          <div className="empty-text">{t("Попробуйте другую формулировку или другой фильтр.")}</div>
         </div>
       ) : (
         <>
@@ -191,7 +190,7 @@ export function SearchView({ query, filter, onFilterChange, onOpen }: Props) {
             >
               <button
                 className="top-result-open"
-                aria-label={`${top.videoId && ["song", "video", "episode"].includes(top.kind) ? "Слушать" : "Открыть"}: ${top.title}`}
+                aria-label={`${top.videoId && ["song", "video", "episode"].includes(top.kind) ? t("Слушать") : t("Открыть")}: ${top.title}`}
                 onClick={() => {
                   if (top.videoId && ["song", "video", "episode"].includes(top.kind)) {
                     player.playItems([top], 0);
@@ -205,7 +204,7 @@ export function SearchView({ query, filter, onFilterChange, onOpen }: Props) {
                 />
               )}
               <div className="top-result-text">
-                <div className="top-result-kind">{videoId ? "Трек по ссылке" : "Лучший результат"}</div>
+                <div className="top-result-kind">{videoId ? t("Трек по ссылке") : t("Лучший результат")}</div>
                 <div className="top-result-title">{top.title}</div>
                 <div className="top-result-sub">
                   {top.artists.length > 0 ? top.artists.map((artist, index) => (
@@ -226,7 +225,7 @@ export function SearchView({ query, filter, onFilterChange, onOpen }: Props) {
             return (
               <section className="block" key={group.kind}>
                 <div className="block-head">
-                  <h2>{kindSections[group.kind] ?? "Результаты"}</h2>
+                  <h2>{kindSections[group.kind] ?? t("Результаты")}</h2>
                   <span className="block-count">{group.items.length}</span>
                 </div>
                 {isTrackGroup ? (
@@ -264,7 +263,7 @@ export function SearchView({ query, filter, onFilterChange, onOpen }: Props) {
             <div className="load-more">
               {moreError ? <div className="load-error" role="alert">{moreError}</div> : null}
               <button className="ghost-button" onClick={() => void loadMore()} disabled={loadingMore}>
-                {loadingMore ? "Загружаем…" : moreError ? "Попробовать снова" : "Показать ещё"}
+                {loadingMore ? t("Загружаем…") : moreError ? t("Попробовать снова") : t("Показать ещё")}
               </button>
             </div>
           ) : null}

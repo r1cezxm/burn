@@ -23,6 +23,7 @@ import { FullPlayer } from "./FullPlayer";
 import { PlaylistPicker } from "./PlaylistPicker";
 import VolumeSlider from "./ui/volume-slider";
 import { YouTubeSaveButton } from "./YouTubeSaveButton";
+import { t } from "../i18n";
 
 const QUEUE_PAGE_SIZE = 100;
 
@@ -94,8 +95,8 @@ export function PlayerBar() {
         <div className="player-track">
           <button
             className="pb-cover-button player-artwork-expand"
-            title="Развернуть плеер"
-            aria-label="Развернуть плеер"
+            title={t("Развернуть плеер")}
+            aria-label={t("Развернуть плеер")}
             aria-haspopup="dialog"
             disabled={!current}
             onClick={() => player.setExpanded(true)}
@@ -107,9 +108,7 @@ export function PlayerBar() {
           </button>
           <div className="pb-text">
             <div className="pb-title" title={current?.title}>{current?.title ?? ""}</div>
-            {player.openOfficialPlayer ? <button className="official-player-link" onClick={player.openOfficialPlayer}>
-              Открыть в YouTube Music
-            </button> : <div className="pb-sub" title={current?.artists.map((artist) => artist.name).join(", ") || current?.subtitle}>
+            {player.openOfficialPlayer ? <button className="official-player-link" onClick={player.openOfficialPlayer}>{t("Открыть в YouTube Music")}</button> : <div className="pb-sub" title={current?.artists.map((artist) => artist.name).join(", ") || current?.subtitle}>
               <ArtistNames artists={current?.artists ?? []} fallback={current?.subtitle} />
             </div>}
           </div>
@@ -117,21 +116,21 @@ export function PlayerBar() {
             className={`ctl small pb-like ${isLiked ? "active" : ""}`}
             onClick={() => current && toggleFavorite(current)}
             disabled={!current}
-            title={isLiked ? "Убрать из избранного" : "В избранное"}
+            title={isLiked ? t("Убрать из избранного") : t("В избранное")}
           >
             <Heart size={15} strokeWidth={1.7} fill={isLiked ? "currentColor" : "none"} />
           </button>
         </div>
 
         <div className="player-controls">
-          <button className="ctl" onClick={player.previous} disabled={!current} title="Предыдущий">
+          <button className="ctl" onClick={player.previous} disabled={!current} title={t("Предыдущий")}>
             <SkipBack size={15} strokeWidth={1.7} fill="currentColor" />
           </button>
           <button
             className="ctl play"
             onClick={player.toggle}
             disabled={!current}
-            title={playing ? "Пауза" : "Играть"}
+            title={playing ? t("Пауза") : t("Играть")}
           >
             {loading ? (
               <span className="spinner" />
@@ -141,7 +140,7 @@ export function PlayerBar() {
               <Play size={15} strokeWidth={1.8} fill="currentColor" />
             )}
           </button>
-          <button className="ctl" onClick={player.next} disabled={!current} title="Следующий">
+          <button className="ctl" onClick={player.next} disabled={!current} title={t("Следующий")}>
             <SkipForward size={15} strokeWidth={1.7} fill="currentColor" />
           </button>
         </div>
@@ -150,7 +149,7 @@ export function PlayerBar() {
           <button
             className={`ctl small ${shuffle ? "active" : ""}`}
             onClick={player.toggleShuffle}
-            title={shuffle ? "Перемешивание включено" : "Перемешивать"}
+            title={shuffle ? t("Перемешивание включено") : t("Перемешивать")}
           >
             <Shuffle size={14} strokeWidth={1.7} />
           </button>
@@ -159,10 +158,10 @@ export function PlayerBar() {
             onClick={player.cycleRepeat}
             title={
               repeat === "one"
-                ? "Повтор трека"
+                ? t("Повтор трека")
                 : repeat === "all"
-                  ? "Повтор очереди"
-                  : "Повтор выключен"
+                  ? t("Повтор очереди")
+                  : t("Повтор выключен")
             }
           >
             {repeat === "one" ? (
@@ -177,7 +176,7 @@ export function PlayerBar() {
             className={`ctl small ${queueOpen ? "active" : ""}`}
             onClick={() => setQueueOpen((value) => !value)}
             disabled={queue.length === 0}
-            title="Очередь"
+            title={t("Очередь")}
           >
             <ListMusic size={15} strokeWidth={1.7} />
           </button>
@@ -185,8 +184,8 @@ export function PlayerBar() {
             className="ctl small pb-expand"
             onClick={() => player.setExpanded(true)}
             disabled={!current}
-            title="Развернуть плеер"
-            aria-label="Развернуть плеер"
+            title={t("Развернуть плеер")}
+            aria-label={t("Развернуть плеер")}
             aria-haspopup="dialog"
           >
             <Maximize2 size={14} strokeWidth={1.7} />
@@ -199,7 +198,7 @@ export function PlayerBar() {
             <button
               className="ctl small"
               onClick={player.toggleMute}
-              title={muted ? "Включить звук" : "Без звука"}
+              title={muted ? t("Включить звук") : t("Без звука")}
             >
               {muted || volume === 0 ? (
                 <VolumeX size={15} strokeWidth={1.7} />
@@ -226,7 +225,7 @@ export function PlayerBar() {
           value={progress}
           max={duration || 0}
           onChange={(value) => player.seek(value)}
-          ariaLabel="Позиция"
+          ariaLabel={t("Позиция")}
         />
         <span className="time">{formatTime(duration)}</span>
       </div>
@@ -236,7 +235,7 @@ export function PlayerBar() {
       {queueOpen ? (
         <div className="queue-panel">
           <div className="queue-head">
-            <span>Очередь</span>
+            <span>{t("Очередь")}</span>
             <span className="queue-count">{queue.length}</span>
           </div>
           <div className="queue-list">
@@ -265,10 +264,10 @@ export function PlayerBar() {
             })}
           </div>
           {queuePages > 1 ? (
-            <nav className="queue-pages" aria-label="Страницы очереди">
-              <button className="ghost-button" disabled={queuePage <= 0} onClick={() => setQueuePage(queuePage - 1)}>Назад</button>
-              <span>{queueStart + 1}–{Math.min(queueStart + QUEUE_PAGE_SIZE, queue.length)} из {queue.length}</span>
-              <button className="ghost-button" disabled={queuePage >= queuePages - 1} onClick={() => setQueuePage(queuePage + 1)}>Далее</button>
+            <nav className="queue-pages" aria-label={t("Страницы очереди")}>
+              <button className="ghost-button" disabled={queuePage <= 0} onClick={() => setQueuePage(queuePage - 1)}>{t("Назад")}</button>
+              <span>{queueStart + 1}–{Math.min(queueStart + QUEUE_PAGE_SIZE, queue.length)}{" "}{t("из")}{" "}{queue.length}</span>
+              <button className="ghost-button" disabled={queuePage >= queuePages - 1} onClick={() => setQueuePage(queuePage + 1)}>{t("Далее")}</button>
             </nav>
           ) : null}
         </div>

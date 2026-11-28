@@ -3,6 +3,7 @@ import type { MediaItem } from "../types";
 import { Cover } from "../ui/cover";
 import { bigThumb } from "../ui/format";
 import { ArtistNames } from "../ui/artist-links";
+import { t } from "../i18n";
 
 interface Props {
   item: MediaItem;
@@ -23,7 +24,7 @@ export function MediaCard({ item, onOpen, onPlay }: Props) {
         {item.videoId ? (
           <button
             className="card-play"
-            title="Слушать"
+            title={t("Слушать")}
             onClick={(event) => {
               event.stopPropagation();
               onPlay(item);

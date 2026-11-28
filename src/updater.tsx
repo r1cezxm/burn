@@ -3,6 +3,7 @@ import { isTauri } from "@tauri-apps/api/core";
 import { check, type Update } from "@tauri-apps/plugin-updater";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { isAndroid } from "./platform";
+import { t } from "./i18n";
 
 type Phase = "idle" | "checking" | "current" | "available" | "downloading" | "installing" | "installed" | "restarting" | "error";
 
@@ -69,7 +70,7 @@ export function useAppUpdater(): AppUpdater {
       if (!active.current || operation.current?.id !== id) return;
       operation.current = null;
       timer.current = null;
-      setState({ ...initialState, phase: manual ? "error" : "idle", error: manual ? "Проверка обновлений не ответила вовремя. Попробуйте позже." : null });
+      setState({ ...initialState, phase: manual ? "error" : "idle", error: manual ? t("Проверка обновлений не ответила вовремя. Попробуйте позже.") : null });
     }, 20_000);
     timer.current = deadline;
     try {
@@ -89,7 +90,7 @@ export function useAppUpdater(): AppUpdater {
     } catch {
       if (!active.current || operation.current?.id !== id) return;
       operation.current = null;
-      setState({ ...initialState, phase: manual ? "error" : "idle", error: manual ? "Не удалось проверить обновления. Проверьте подключение и попробуйте снова." : null });
+      setState({ ...initialState, phase: manual ? "error" : "idle", error: manual ? t("Не удалось проверить обновления. Проверьте подключение и попробуйте снова.") : null });
     } finally {
       if (timer.current === deadline) clearTimer();
     }
@@ -113,7 +114,7 @@ export function useAppUpdater(): AppUpdater {
       if (!active.current || operation.current?.id !== id) return;
       operation.current.timedOut = true;
       timer.current = null;
-      setState((current) => ({ ...current, phase: "error", error: "Обновление не ответило вовремя. Установка может продолжаться; не запускайте её повторно.", busy: true }));
+      setState((current) => ({ ...current, phase: "error", error: t("Обновление не ответило вовремя. Установка может продолжаться; не запускайте её повторно."), busy: true }));
     }, 180_000);
     timer.current = deadline;
     try {
@@ -140,7 +141,7 @@ export function useAppUpdater(): AppUpdater {
       operation.current = null;
       resource.current = null;
       release(update);
-      setState({ ...initialState, phase: "error", error: "Не удалось завершить обновление. Проверьте подключение и повторите проверку обновлений." });
+      setState({ ...initialState, phase: "error", error: t("Не удалось завершить обновление. Проверьте подключение и повторите проверку обновлений.") });
     } finally {
       if (timer.current === deadline) clearTimer();
     }
@@ -155,18 +156,18 @@ export function useAppUpdater(): AppUpdater {
       if (!active.current || operation.current?.id !== id) return;
       operation.current.timedOut = true;
       timer.current = null;
-      setState((current) => ({ ...current, phase: "error", error: "Перезапуск не ответил вовремя. Закройте и откройте BURN вручную.", busy: true }));
+      setState((current) => ({ ...current, phase: "error", error: t("Перезапуск не ответил вовремя. Закройте и откройте BURN вручную."), busy: true }));
     }, 20_000);
     timer.current = deadline;
     try {
       await relaunch();
       if (!active.current || operation.current?.id !== id) return;
       operation.current = null;
-      setState((current) => ({ ...current, phase: "installed", error: "Запрос на перезапуск отправлен. Если окно осталось открытым, перезапустите BURN вручную.", busy: false }));
+      setState((current) => ({ ...current, phase: "installed", error: t("Запрос на перезапуск отправлен. Если окно осталось открытым, перезапустите BURN вручную."), busy: false }));
     } catch {
       if (!active.current || operation.current?.id !== id) return;
       operation.current = null;
-      setState((current) => ({ ...current, phase: "installed", error: "Не удалось перезапустить BURN. Закройте и откройте приложение вручную.", busy: false }));
+      setState((current) => ({ ...current, phase: "installed", error: t("Не удалось перезапустить BURN. Закройте и откройте приложение вручную."), busy: false }));
     } finally {
       if (timer.current === deadline) clearTimer();
     }

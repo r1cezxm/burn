@@ -4,16 +4,17 @@ import { ExternalLink, FileJson, X } from "lucide-react";
 import { api } from "../api";
 import type { YandexImportResult, YandexPreview, YandexProgress } from "../yandex";
 import "./YandexImportDialog.css";
+import { t } from "../i18n";
 
 const ARCHIVE_URL = "https://id.yandex.ru/personal/data";
 const HELP_URL = "https://yandex.ru/support/id/ru/data";
 const STAGES: Record<YandexProgress["stage"], string> = {
-  fetch: "Читаем список",
-  match: "Ищем треки на YouTube Music",
-  create: "Создаём закрытый плейлист",
-  add: "Добавляем треки",
-  cover: "Переносим обложку",
-  done: "Готово",
+  fetch: t("Читаем список"),
+  match: t("Ищем треки на YouTube Music"),
+  create: t("Создаём закрытый плейлист"),
+  add: t("Добавляем треки"),
+  cover: t("Переносим обложку"),
+  done: t("Готово"),
 };
 
 interface Props {
@@ -68,7 +69,7 @@ export function YandexImportDialog({ open, onClose, onImported }: Props) {
     setSelection(new Set());
     setResults(null);
     if (files.length > 20 || files.reduce((size, file) => size + file.size, 0) > 16 * 1024 * 1024) {
-      setError("Выберите не больше 20 файлов общим размером до 16 МБ.");
+      setError(t("Выберите не больше 20 файлов общим размером до 16 МБ."));
       return;
     }
     const operation = { kind: "preview" } as const;
@@ -136,7 +137,7 @@ export function YandexImportDialog({ open, onClose, onImported }: Props) {
       const cancelled = await api.yandexImportCancel(operation.id);
       if (!cancelled && active.current === operation) {
         setStopping(false);
-        setError("Импорт ещё запускается или уже завершён. Если он продолжается, попробуйте остановить его ещё раз.");
+        setError(t("Импорт ещё запускается или уже завершён. Если он продолжается, попробуйте остановить его ещё раз."));
       }
     } catch (thrown) {
       if (active.current === operation) {
@@ -161,28 +162,21 @@ export function YandexImportDialog({ open, onClose, onImported }: Props) {
       }}
     >
       <header className="dialog-head">
-        <h2 id="yandex-import-title" className="dialog-title">Импорт из Яндекс Музыки</h2>
-        <button className="icon-button settings-close" type="button" onClick={onClose} disabled={!canClose} aria-label="Закрыть">
+        <h2 id="yandex-import-title" className="dialog-title">{t("Импорт из Яндекс Музыки")}</h2>
+        <button className="icon-button settings-close" type="button" onClick={onClose} disabled={!canClose} aria-label={t("Закрыть")}>
           <X size={18} />
         </button>
       </header>
       <div className="spotify-body">
-        <p className="field-hint">
-          Закажите архив в Яндекс ID: «Данные на сервисах» → «Музыка» → «Заказать архив с данными».
-          Распакуйте архив отдельно и выберите только файлы со списками треков в JSON, например <code>likes.json</code> и <code>playlists.json</code>.
+        <p className="field-hint">{t("Закажите архив в Яндекс ID: «Данные на сервисах» → «Музыка» → «Заказать архив с данными». Распакуйте архив отдельно и выберите только файлы со списками треков в JSON, например")}<code>likes.json</code>{" "}{t("и")}{" "}<code>playlists.json</code>.
         </p>
         <div className="yandex-actions">
-          <button className="ghost-button" type="button" onClick={() => openLink(ARCHIVE_URL)}>
-            Открыть Яндекс ID <ExternalLink size={13} />
+          <button className="ghost-button" type="button" onClick={() => openLink(ARCHIVE_URL)}>{t("Открыть Яндекс ID")}<ExternalLink size={13} />
           </button>
-          <button className="ghost-button" type="button" onClick={() => openLink(HELP_URL)}>
-            Инструкция Яндекса <ExternalLink size={13} />
+          <button className="ghost-button" type="button" onClick={() => openLink(HELP_URL)}>{t("Инструкция Яндекса")}<ExternalLink size={13} />
           </button>
         </div>
-        <p className="field-hint">
-          Вход в Яндекс внутри приложения не нужен. Файлы читаются на этом устройстве. Если в файле не хватает метаданных,
-          приложение отправит только ID треков в открытый каталог Яндекса. Альбомы и подписки на исполнителей отдельно не переносятся.
-        </p>
+        <p className="field-hint">{t("Вход в Яндекс внутри приложения не нужен. Файлы читаются на этом устройстве. Если в файле не хватает метаданных, приложение отправит только ID треков в открытый каталог Яндекса. Альбомы и подписки на исполнителей отдельно не переносятся.")}</p>
         <input
           ref={fileInput}
           type="file"
@@ -196,20 +190,20 @@ export function YandexImportDialog({ open, onClose, onImported }: Props) {
           }}
         />
         <button className="solid-button yandex-select" type="button" onClick={() => fileInput.current?.click()} disabled={busy !== null}>
-          <FileJson size={17} /> {busy === "preview" ? "Читаем списки…" : "Выбрать файлы JSON"}
+          <FileJson size={17} /> {busy === "preview" ? t("Читаем списки…") : t("Выбрать файлы JSON")}
         </button>
-        {busy === "preview" ? <p className="spotify-meta" role="status">Готовим предварительный просмотр…</p> : null}
+        {busy === "preview" ? <p className="spotify-meta" role="status">{t("Готовим предварительный просмотр…")}</p> : null}
         {error ? <div className="spotify-error" role="alert">{error}</div> : null}
         {preview?.warnings.length ? (
           <div className="yandex-warnings" role="status">
-            <strong>Часть файлов или треков прочитать не удалось</strong>
+            <strong>{t("Часть файлов или треков прочитать не удалось")}</strong>
             <ul>{preview.warnings.map((warning, index) => <li key={index}>{warning}</li>)}</ul>
           </div>
         ) : null}
         {preview && !results ? (
-          <section className="yandex-preview" aria-label="Предварительный просмотр списков">
+          <section className="yandex-preview" aria-label={t("Предварительный просмотр списков")}>
             <div className="yandex-preview-head">
-              <strong>Списки для переноса</strong>
+              <strong>{t("Списки для переноса")}</strong>
               {available.length > 1 ? (
                 <button
                   className="ghost-button"
@@ -217,7 +211,7 @@ export function YandexImportDialog({ open, onClose, onImported }: Props) {
                   disabled={busy !== null}
                   onClick={() => setSelection(selection.size === available.length ? new Set() : new Set(available.map(({ id }) => id)))}
                 >
-                  {selection.size === available.length ? "Снять выбор" : "Выбрать все"}
+                  {selection.size === available.length ? t("Снять выбор") : t("Выбрать все")}
                 </button>
               ) : null}
             </div>
@@ -239,8 +233,7 @@ export function YandexImportDialog({ open, onClose, onImported }: Props) {
                 />
                 <span className="spotify-liked-text">
                   <strong>{collection.name}</strong>
-                  <span>
-                    Треков: {collection.tracks.length}
+                  <span>{t("Треков:")}{collection.tracks.length}
                     {collection.skipped ? ` · пропущено: ${collection.skipped}` : ""}
                   </span>
                   {collection.tracks.length > 0 ? (
@@ -249,14 +242,11 @@ export function YandexImportDialog({ open, onClose, onImported }: Props) {
                 </span>
               </label>
             ))}
-            {!available.length ? <p className="field-hint">Не найдено ни одного списка с данными треков.</p> : (
+            {!available.length ? <p className="field-hint">{t("Не найдено ни одного списка с данными треков.")}</p> : (
               <>
-                <p className="field-hint">
-                  Для каждого списка создаётся закрытый плейлист, а треки ищутся на YouTube Music по названиям и исполнителям.
-                  Ваши лайки на YouTube Music не изменятся.
-                </p>
+                <p className="field-hint">{t("Для каждого списка создаётся закрытый плейлист, а треки ищутся на YouTube Music по названиям и исполнителям. Ваши лайки на YouTube Music не изменятся.")}</p>
                 <button className="solid-button" type="button" onClick={() => void run()} disabled={!selection.size || busy !== null}>
-                  {busy === "import" ? "Импортируем…" : `Импортировать в YouTube Music (${selection.size})`}
+                  {busy === "import" ? t("Импортируем…") : `Импортировать в YouTube Music (${selection.size})`}
                 </button>
               </>
             )}
@@ -265,31 +255,31 @@ export function YandexImportDialog({ open, onClose, onImported }: Props) {
         {busy === "import" ? (
           <div className="spotify-progress" role="status">
             <p className="spotify-progress-text">
-              {stopping ? "Останавливаем импорт…" : progress
+              {stopping ? t("Останавливаем импорт…") : progress
                 ? `${progress.collectionIndex} из ${progress.collectionTotal} · ${progress.collectionName}: ${STAGES[progress.stage]}${progress.total > 0 && (progress.stage === "match" || progress.stage === "add") ? ` — ${progress.done} из ${progress.total}` : ""}`
-                : "Готовим импорт…"}
+                : t("Готовим импорт…")}
             </p>
             {(progress?.stage === "match" || progress?.stage === "add") && progress.total > 0 ? (
-              <progress max={progress.total} value={progress.done} aria-label="Прогресс текущего списка" />
+              <progress max={progress.total} value={progress.done} aria-label={t("Прогресс текущего списка")} />
             ) : null}
-            <button className="ghost-button" type="button" onClick={() => void stop()} disabled={stopping}>Остановить</button>
-            <p className="field-hint">Созданные плейлисты и уже добавленные треки сохранятся.</p>
+            <button className="ghost-button" type="button" onClick={() => void stop()} disabled={stopping}>{t("Остановить")}</button>
+            <p className="field-hint">{t("Созданные плейлисты и уже добавленные треки сохранятся.")}</p>
           </div>
         ) : null}
         {results ? (
-          <section className="yandex-preview" aria-label="Результаты импорта">
-            <strong>Результаты импорта</strong>
+          <section className="yandex-preview" aria-label={t("Результаты импорта")}>
+            <strong>{t("Результаты импорта")}</strong>
             {results.map(({ id, name, skipped, report, error }) => (
               <div className="spotify-liked yandex-collection" key={id}>
                 <div className="spotify-liked-text">
                   <strong>{name}</strong>
                   {error ? <span>{error}</span> : null}
-                  {report ? <span>Добавлено {report.added} из {report.total + skipped} треков.</span> : null}
-                  {skipped ? <span>Пропущено в исходном списке: {skipped}.</span> : null}
-                  {report && report.added + report.unmatched.length < report.total ? <span>Совпадающие треки добавлены один раз.</span> : null}
+                  {report ? <span>{t("Добавлено")}{" "}{report.added}{" "}{t("из")}{" "}{report.total + skipped}{" "}{t("треков.")}</span> : null}
+                  {skipped ? <span>{t("Пропущено в исходном списке:")}{" "}{skipped}.</span> : null}
+                  {report && report.added + report.unmatched.length < report.total ? <span>{t("Совпадающие треки добавлены один раз.")}</span> : null}
                   {report?.unmatched.length ? (
                     <details>
-                      <summary>Не нашлось на YouTube Music: {report.unmatched.length}</summary>
+                      <summary>{t("Не нашлось на YouTube Music:")}{" "}{report.unmatched.length}</summary>
                       <ul>{report.unmatched.map((track, index) => (
                         <li key={index}>{track.title} — {track.artists.join(", ")}</li>
                       ))}</ul>

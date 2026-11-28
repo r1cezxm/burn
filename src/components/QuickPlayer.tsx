@@ -11,6 +11,7 @@ import type { MediaItem } from "../types";
 import { TrackCover } from "../ui/cover";
 import { formatTime, localToItem } from "../ui/format";
 import "./quick-player.css";
+import { t } from "../i18n";
 
 const blank: QuickState = {
   current: null, playing: false, loading: false, progress: 0, duration: 0,
@@ -80,7 +81,7 @@ export default function QuickPlayer() {
       if (request !== windowAction.current || !geometry) return;
       setPlacement(geometry);
       setExpanded(next);
-    }).catch(() => setNotice("Не удалось изменить размер окна."));
+    }).catch(() => setNotice(t("Не удалось изменить размер окна.")));
   };
 
   useEffect(() => {
@@ -128,7 +129,7 @@ export default function QuickPlayer() {
     };
   }, [expanded, searchKey, source, term]);
 
-  const send = (request: QuickRequest) => void quickRequest(request).catch(() => setNotice("Нет связи с плеером."));
+  const send = (request: QuickRequest) => void quickRequest(request).catch(() => setNotice(t("Нет связи с плеером.")));
   // The pressed position outlives the gesture: the main player answers one
   // round trip later, and dropping it on release snapped the thumb back to the
   // old position and forward again.
@@ -147,14 +148,14 @@ export default function QuickPlayer() {
   const activeSearch = search?.key === searchKey ? search : null;
   const progress = Math.max(0, Math.min(state.duration, seek ?? state.progress));
   const volume = state.muted ? 0 : state.volume;
-  const controlLabel = state.loading ? "Отменить загрузку" : state.playing ? "Пауза" : "Играть";
-  const repeatLabel = state.repeat === "one" ? "Повтор трека" : state.repeat === "all" ? "Повтор очереди" : "Повтор выключен";
+  const controlLabel = state.loading ? t("Отменить загрузку") : state.playing ? t("Пауза") : t("Играть");
+  const repeatLabel = state.repeat === "one" ? t("Повтор трека") : state.repeat === "all" ? t("Повтор очереди") : t("Повтор выключен");
   const add = (item: MediaItem) => {
     window.clearTimeout(timer.current);
     void quickRequest({ action: "enqueue", item }).then(() => {
       setNotice(`В очереди: ${item.title}`);
       timer.current = window.setTimeout(() => setNotice(""), 2300);
-    }).catch(() => setNotice("Не удалось добавить трек."));
+    }).catch(() => setNotice(t("Не удалось добавить трек.")));
   };
 
   if (!placement) return null;
@@ -164,19 +165,19 @@ export default function QuickPlayer() {
       className="quick-frame"
       data-edge={placement.edge}
       style={{ "--quick-anchor": `${placement.arrow}%` } as CSSProperties}
-      aria-label="Быстрый плеер BURN"
+      aria-label={t("Быстрый плеер BURN")}
     >
       <span className="quick-tail" aria-hidden />
       <section className="quick-sheet">
         <div className="quick-header">
           <span className="quick-brand"><img src={burnIcon} width="16" height="16" alt="" /> BURN</span>
-          <button ref={searchButton} className="quick-icon" aria-label={expanded ? "Свернуть поиск" : "Найти трек"} aria-expanded={expanded} onClick={() => openSearch(!expanded)}>
+          <button ref={searchButton} className="quick-icon" aria-label={expanded ? t("Свернуть поиск") : t("Найти трек")} aria-expanded={expanded} onClick={() => openSearch(!expanded)}>
             {expanded ? <ChevronUp size={16} /> : <Search size={16} />}
           </button>
-          <button className="quick-icon" aria-label="Открыть BURN" onClick={() => void quickWindow("open_main").catch(() => undefined)}>
+          <button className="quick-icon" aria-label={t("Открыть BURN")} onClick={() => void quickWindow("open_main").catch(() => undefined)}>
             <ArrowUpRight size={17} />
           </button>
-          <button className="quick-icon" aria-label="Закрыть мини-плеер" onClick={() => void quickWindow("hide").catch(() => undefined)}>
+          <button className="quick-icon" aria-label={t("Закрыть мини-плеер")} onClick={() => void quickWindow("hide").catch(() => undefined)}>
             <X size={16} />
           </button>
         </div>
@@ -184,10 +185,10 @@ export default function QuickPlayer() {
         <div className="quick-current">
           {current ? <TrackCover item={current} className="quick-cover" eager /> : <span className="quick-cover quick-cover-empty"><Music2 size={23} /></span>}
           <div className="quick-metadata">
-            <strong title={current?.title}>{current?.title ?? "Ничего не играет"}</strong>
-            <span title={current?.subtitle}>{current?.subtitle || "Найди трек, чтобы начать"}</span>
+            <strong title={current?.title}>{current?.title ?? t("Ничего не играет")}</strong>
+            <span title={current?.subtitle}>{current?.subtitle || t("Найди трек, чтобы начать")}</span>
           </div>
-          <button className="quick-icon quick-heart" disabled={!current} aria-label="Избранное" aria-pressed={state.favorite} onClick={() => send({ action: "favorite" })}>
+          <button className="quick-icon quick-heart" disabled={!current} aria-label={t("Избранное")} aria-pressed={state.favorite} onClick={() => send({ action: "favorite" })}>
             <Heart size={18} fill={state.favorite ? "currentColor" : "none"} />
           </button>
         </div>
@@ -196,7 +197,7 @@ export default function QuickPlayer() {
           <span>{formatTime(progress)}</span>
           <input
             type="range" min="0" max={state.duration || 1} step=".1" value={progress}
-            aria-label="Перемотка" aria-valuetext={formatTime(progress)}
+            aria-label={t("Перемотка")} aria-valuetext={formatTime(progress)}
             style={{ "--quick-fill": `${state.duration ? 100 * progress / state.duration : 0}%` } as CSSProperties}
             disabled={!state.duration}
             onChange={(event) => {
@@ -220,20 +221,20 @@ export default function QuickPlayer() {
         </div>
 
         <div className="quick-controls">
-          <button className="quick-icon" disabled={!current} aria-label="Перемешать" aria-pressed={state.shuffle} onClick={() => send({ action: "shuffle" })}><Shuffle size={15} /></button>
-          <button className="quick-icon" disabled={!current} aria-label="Предыдущий трек" onClick={() => send({ action: "previous" })}><SkipBack size={17} fill="currentColor" /></button>
+          <button className="quick-icon" disabled={!current} aria-label={t("Перемешать")} aria-pressed={state.shuffle} onClick={() => send({ action: "shuffle" })}><Shuffle size={15} /></button>
+          <button className="quick-icon" disabled={!current} aria-label={t("Предыдущий трек")} onClick={() => send({ action: "previous" })}><SkipBack size={17} fill="currentColor" /></button>
           <button className="quick-icon quick-play" disabled={!current} aria-label={controlLabel} onClick={() => send({ action: "toggle" })}>
             {state.loading ? <LoaderCircle className="quick-spin" size={19} /> : state.playing ? <Pause size={17} fill="currentColor" /> : <Play size={17} fill="currentColor" />}
           </button>
-          <button className="quick-icon" disabled={!current} aria-label="Следующий трек" onClick={() => send({ action: "next" })}><SkipForward size={17} fill="currentColor" /></button>
+          <button className="quick-icon" disabled={!current} aria-label={t("Следующий трек")} onClick={() => send({ action: "next" })}><SkipForward size={17} fill="currentColor" /></button>
           <button className="quick-icon" disabled={!current} aria-label={repeatLabel} aria-pressed={state.repeat !== "off"} onClick={() => send({ action: "repeat" })}>
             {state.repeat === "one" ? <Repeat1 size={15} /> : <Repeat size={15} />}
           </button>
           <div className="quick-volume">
-            <button className="quick-icon" aria-label={state.muted ? "Включить звук" : "Выключить звук"} onClick={() => send({ action: "mute" })}>
+            <button className="quick-icon" aria-label={state.muted ? t("Включить звук") : t("Выключить звук")} onClick={() => send({ action: "mute" })}>
               {state.muted || volume === 0 ? <VolumeX size={15} /> : <Volume2 size={15} />}
             </button>
-            <input type="range" min="0" max="1" step=".01" value={volume} aria-label="Громкость"
+            <input type="range" min="0" max="1" step=".01" value={volume} aria-label={t("Громкость")}
               style={{ "--quick-fill": `${volume * 100}%` } as CSSProperties}
               onChange={(event) => send({ action: "volume", value: Number(event.currentTarget.value) })}
             />
@@ -241,21 +242,21 @@ export default function QuickPlayer() {
         </div>
 
         {expanded ? (
-          <section className="quick-search" aria-label="Поиск треков">
+          <section className="quick-search" aria-label={t("Поиск треков")}>
             <label className="quick-input">
               <Search size={15} aria-hidden />
-              <input ref={input} value={query} maxLength={160} onChange={(event) => setQuery(event.currentTarget.value)} placeholder="Название или исполнитель" aria-label="Название или исполнитель" />
-              {query ? <button className="quick-icon" aria-label="Очистить поиск" onClick={() => { setQuery(""); input.current?.focus(); }}><X size={14} /></button> : null}
+              <input ref={input} value={query} maxLength={160} onChange={(event) => setQuery(event.currentTarget.value)} placeholder={t("Название или исполнитель")} aria-label={t("Название или исполнитель")} />
+              {query ? <button className="quick-icon" aria-label={t("Очистить поиск")} onClick={() => { setQuery(""); input.current?.focus(); }}><X size={14} /></button> : null}
             </label>
-            <div className="quick-sources" role="group" aria-label="Где искать">
+            <div className="quick-sources" role="group" aria-label={t("Где искать")}>
               <button aria-pressed={source === "youtube"} onClick={() => setSource("youtube")}>YouTube Music</button>
-              <button aria-pressed={source === "local"} onClick={() => setSource("local")}>На компьютере</button>
+              <button aria-pressed={source === "local"} onClick={() => setSource("local")}>{t("На компьютере")}</button>
             </div>
             <div className="quick-results" aria-busy={Boolean(term && !activeSearch)}>
-              {!term ? <p className="quick-empty">Введи название трека или имя исполнителя.</p>
-                : !activeSearch ? <p className="quick-empty" role="status">Ищем треки…</p>
-                : activeSearch.error ? <p className="quick-empty" role="alert">Поиск сейчас недоступен.</p>
-                : activeSearch.items.length === 0 ? <p className="quick-empty">Ничего не нашлось.</p>
+              {!term ? <p className="quick-empty">{t("Введи название трека или имя исполнителя.")}</p>
+                : !activeSearch ? <p className="quick-empty" role="status">{t("Ищем треки…")}</p>
+                : activeSearch.error ? <p className="quick-empty" role="alert">{t("Поиск сейчас недоступен.")}</p>
+                : activeSearch.items.length === 0 ? <p className="quick-empty">{t("Ничего не нашлось.")}</p>
                 : activeSearch.items.map((item) => (
                   <div className="quick-result" key={item.videoId}>
                     <button onClick={() => send({ action: "play", item })} aria-label={`Играть: ${item.title}`}>

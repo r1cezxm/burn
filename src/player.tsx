@@ -11,6 +11,7 @@ import {
 import { api, ApiFailure, localMediaUrl } from "./api";
 import { downloadedPath } from "./downloads";
 import type { MediaItem } from "./types";
+import { t } from "./i18n";
 
 const MEDIA_ERR_NETWORK = 2;
 const MEDIA_ERR_SRC_NOT_SUPPORTED = 4;
@@ -149,7 +150,7 @@ export function PlayerProvider({ children, onToast }: Props) {
     let finish!: (result: { items: MediaItem[]; error?: string }) => void;
     const promise = new Promise<{ items: MediaItem[]; error?: string }>((resolve) => {
       let settled = false;
-      const timer = window.setTimeout(() => finish({ items: [], error: "Превышено время ожидания рекомендаций YouTube Music." }), 15_000);
+      const timer = window.setTimeout(() => finish({ items: [], error: t("Превышено время ожидания рекомендаций YouTube Music.") }), 15_000);
       finish = (result) => {
         if (settled) return;
         settled = true;
@@ -158,7 +159,7 @@ export function PlayerProvider({ children, onToast }: Props) {
       };
       void Promise.resolve().then(() => api.recommendations(item.videoId!)).then(
         (items) => finish({ items }),
-        (error) => finish({ items: [], error: error instanceof ApiFailure ? error.message : "Не удалось получить рекомендации YouTube Music." }),
+        (error) => finish({ items: [], error: error instanceof ApiFailure ? error.message : t("Не удалось получить рекомендации YouTube Music.") }),
       );
     });
     const lookup = { token, promise, cancel: () => finish({ items: [] }) };
@@ -212,8 +213,8 @@ export function PlayerProvider({ children, onToast }: Props) {
       };
       const failPlayback = (error?: unknown) => {
         const message = error instanceof ApiFailure ? error.message : !item.localPath && canRefreshStream(audio, error)
-          ? "Не удалось загрузить аудио YouTube. Проверьте подключение или VPN."
-          : "Не удалось воспроизвести трек.";
+          ? t("Не удалось загрузить аудио YouTube. Проверьте подключение или VPN.")
+          : t("Не удалось воспроизвести трек.");
         playRequestedRef.current = false;
         disposeAudioRef.current?.();
         audioRef.current = null;
@@ -232,7 +233,7 @@ export function PlayerProvider({ children, onToast }: Props) {
         audioRef.current = null;
         setPlaying(false);
         setLoading(false);
-        onToast("Превышено время ожидания воспроизведения.", "error");
+        onToast(t("Превышено время ожидания воспроизведения."), "error");
       }, 30_000);
       audio.ontimeupdate = () => {
         if (isCurrent() && !clipLeaseRef.current) setProgress(audio.currentTime);
@@ -365,7 +366,7 @@ export function PlayerProvider({ children, onToast }: Props) {
     (items: MediaItem[], startIndex: number) => {
       const tracks = items.filter((item) => Boolean(item.videoId || item.localPath));
       if (tracks.length === 0) {
-        onToast("Здесь нечего воспроизводить", "error");
+        onToast(t("Здесь нечего воспроизводить"), "error");
         return;
       }
       const requested = Number.isFinite(startIndex) ? Math.trunc(startIndex) : 0;

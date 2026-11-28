@@ -1,6 +1,7 @@
 import { PlaylistActions } from "./PlaylistActions";
 import { useId } from "react";
 import type { MediaItem } from "../types";
+import { t } from "../i18n";
 
 type Variant = "app" | "spotify" | "youtube";
 
@@ -61,9 +62,9 @@ export function LikedPlaylistHeader({ variant, items, hasMore = false, playlistI
     <div className={`liked-playlist-header liked-playlist-${variant}`}>
       <LikedPlaylistCover variant={variant} />
       <div className="liked-playlist-info">
-        <div className="hero-kind">{variant === "app" ? "Сердечки в приложении" : variant === "spotify" ? "Импорт из Spotify" : "Лайки YouTube Music"}</div>
-        <h2 className="liked-playlist-title">{variant === "app" ? "Избранные" : variant === "spotify" ? "Любимые треки Spotify" : "Любимые треки YouTube"}</h2>
-        <div className="liked-playlist-meta">{variant === "app" ? "BURN" : "YouTube Music"}<span>·</span>Треков: {items.length}{hasMore ? "+" : ""}</div>
+        <div className="hero-kind">{variant === "app" ? t("Сердечки в приложении") : variant === "spotify" ? t("Импорт из Spotify") : t("Лайки YouTube Music")}</div>
+        <h2 className="liked-playlist-title">{variant === "app" ? t("Избранные") : variant === "spotify" ? t("Любимые треки Spotify") : t("Любимые треки YouTube")}</h2>
+        <div className="liked-playlist-meta">{variant === "app" ? "BURN" : "YouTube Music"}<span>·</span>{t("Треков:")}{" "}{items.length}{hasMore ? "+" : ""}</div>
         <PlaylistActions items={items} hasMore={hasMore} playlistId={playlistId} />
       </div>
     </div>

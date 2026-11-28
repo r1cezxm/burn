@@ -1,6 +1,7 @@
 import type { MediaItem, Section } from "../types";
 import { MediaCard } from "./MediaCard";
 import { TrackTable } from "./TrackTable";
+import { t } from "../i18n";
 
 interface Props {
   section: Section;
@@ -33,7 +34,7 @@ export function Shelf({
     <div className="load-more" aria-busy={loadingMore}>
       {loadMoreError ? <div className="load-error" role="alert">{loadMoreError}</div> : null}
       <button className="ghost-button" onClick={onLoadMore} disabled={loadingMore}>
-        {loadingMore ? "Загрузка…" : loadMoreError ? "Попробовать снова" : section.moreEndpoint ? "Показать все" : "Показать ещё"}
+        {loadingMore ? t("Загрузка…") : loadMoreError ? t("Попробовать снова") : section.moreEndpoint ? t("Показать все") : t("Показать ещё")}
       </button>
     </div>
   ) : null;

@@ -17,15 +17,16 @@ import { LikedPlaylistHeader } from "../components/LikedPlaylist";
 import { isSpecialLikedPlaylist, useSpotifyLikedPlaylists } from "../ui/liked-playlists";
 import { onPlaylistChange } from "../ui/playlist-changes";
 import { LocalLibraryTab } from "./LocalLibraryTab";
+import { t } from "../i18n";
 
 type Tab = LibraryTab;
 
 const TABS = [
-  { value: "playlists", label: "Плейлисты" },
-  { value: "local", label: "Локальные" },
-  { value: "albums", label: "Альбомы" },
-  { value: "artists", label: "Исполнители" },
-  { value: "archive", label: "Архив" },
+  { value: "playlists", label: t("Плейлисты") },
+  { value: "local", label: t("Локальные") },
+  { value: "albums", label: t("Альбомы") },
+  { value: "artists", label: t("Исполнители") },
+  { value: "archive", label: t("Архив") },
 ] as const;
 
 /** An archived playlist, back in the shape the shelves render. */
@@ -213,9 +214,9 @@ export function LibraryView({
     if (onlineTab && !signedIn) {
       return (
         <div className="signin-card">
-          <h2>Подключите аккаунт Google</h2>
-          <p>Войдите, чтобы открыть плейлисты и лайки YouTube Music. Избранные, локальные треки и архив доступны без входа.</p>
-          <button className="solid-button" onClick={onRequestSignIn}>Войти через Google</button>
+          <h2>{t("Подключите аккаунт Google")}</h2>
+          <p>{t("Войдите, чтобы открыть плейлисты и лайки YouTube Music. Избранные, локальные треки и архив доступны без входа.")}</p>
+          <button className="solid-button" onClick={onRequestSignIn}>{t("Войти через Google")}</button>
         </div>
       );
     }
@@ -223,11 +224,9 @@ export function LibraryView({
     if (activeError) {
       return (
         <div className="empty">
-          <div className="empty-title">Не удалось загрузить библиотеку</div>
+          <div className="empty-title">{t("Не удалось загрузить библиотеку")}</div>
           <div className="empty-text">{activeError}</div>
-          <button className="ghost-button" onClick={() => setReloadKey((key) => key + 1)}>
-            Попробовать снова
-          </button>
+          <button className="ghost-button" onClick={() => setReloadKey((key) => key + 1)}>{t("Попробовать снова")}</button>
         </div>
       );
     }
@@ -235,7 +234,7 @@ export function LibraryView({
       return (
         <LiquidWaveSpinner
           size="md"
-          words={["Загружаем библиотеку…", "Читаем плейлисты…", "Собираем альбомы…"]}
+          words={[t("Загружаем библиотеку…"), t("Читаем плейлисты…"), t("Собираем альбомы…")]}
         />
       );
     }
@@ -258,20 +257,20 @@ export function LibraryView({
               <>
                 {favoriteSync.state === "error" ? (
                   <details className="favorites-sync-details">
-                    <summary>Не удалось синхронизировать</summary>
+                    <summary>{t("Не удалось синхронизировать")}</summary>
                     <div className="load-error" role="alert">{favoriteSync.message}</div>
                   </details>
                 ) : (
                   <span className="favorites-sync" role="status" title={favoriteSync.message}>
-                    {favoriteSync.state === "syncing" ? "Синхронизация…" : favoriteSync.message || "Сохранено в приложении"}
+                    {favoriteSync.state === "syncing" ? t("Синхронизация…") : favoriteSync.message || t("Сохранено в приложении")}
                   </span>
                 )}
                 <button className="link favorites-sync-button" onClick={syncFavorites} disabled={favoriteSync.state === "syncing"}>
-                  <RefreshCw size={12} aria-hidden />{favoriteSync.state === "error" ? "Повторить" : "Синхронизировать"}
+                  <RefreshCw size={12} aria-hidden />{favoriteSync.state === "error" ? t("Повторить") : t("Синхронизировать")}
                 </button>
                 {remoteId ? (
-                  <button className="link favorites-cloud-link" title="Открыть облачную копию избранного" aria-label="Открыть облачную копию избранного" onClick={() => onOpen({
-                    kind: "playlist", title: "Любимые треки", subtitle: "BURN", videoId: null,
+                  <button className="link favorites-cloud-link" title={t("Открыть облачную копию избранного")} aria-label={t("Открыть облачную копию избранного")} onClick={() => onOpen({
+                    kind: "playlist", title: t("Любимые треки"), subtitle: "BURN", videoId: null,
                     browseId: `VL${remoteId}`, playlistId: remoteId, duration: null, year: null,
                     thumbs: [], artists: [], album: null,
                   })}>
@@ -281,16 +280,16 @@ export function LibraryView({
               </>
             ) : (
               <>
-                <span className="favorites-sync">Сохранено на устройстве</span>
-                <button className="link favorites-sync-button" onClick={onRequestSignIn}>Войти для синхронизации</button>
+                <span className="favorites-sync">{t("Сохранено на устройстве")}</span>
+                <button className="link favorites-sync-button" onClick={onRequestSignIn}>{t("Войти для синхронизации")}</button>
               </>
             )}
             <span className="favorites-source" role="status">{downloads.line}</span>
           </div>
           {items.length === 0 ? (
             <div className="empty">
-              <div className="empty-title">Здесь будут любимые треки</div>
-              <div className="empty-text">Нажмите сердечко у трека в приложении, чтобы добавить его сюда.</div>
+              <div className="empty-title">{t("Здесь будут любимые треки")}</div>
+              <div className="empty-text">{t("Нажмите сердечко у трека в приложении, чтобы добавить его сюда.")}</div>
             </div>
           ) : (
             <Shelf
@@ -310,7 +309,7 @@ export function LibraryView({
       const pickCover = async () => {
         const selected = await openFileDialog({
           multiple: false,
-          filters: [{ name: "Картинка", extensions: ["jpg", "jpeg", "png", "gif", "webp"] }],
+          filters: [{ name: t("Картинка"), extensions: ["jpg", "jpeg", "png", "gif", "webp"] }],
         });
         if (typeof selected === "string") await setArchiveCover(selected);
       };
@@ -325,24 +324,17 @@ export function LibraryView({
               </div>
             )}
             <div className="archive-hero-text">
-              <h2>Архив</h2>
+              <h2>{t("Архив")}</h2>
               <p>
-                {archivedItems.length} плейлистов.
-                Открывайте плейлисты прямо отсюда, не возвращая их в боковой список.
-              </p>
-              <p>
-                Ссылки сохранены локально, треки не скачиваются. Для просмотра и
-                прослушивания плейлистов нужен интернет.
-              </p>
+                {archivedItems.length}{t("плейлистов. Открывайте плейлисты прямо отсюда, не возвращая их в боковой список.")}</p>
+              <p>{t("Ссылки сохранены локально, треки не скачиваются. Для просмотра и прослушивания плейлистов нужен интернет.")}</p>
               <div className="archive-hero-actions">
                 <button className="ghost-button" onClick={() => void pickCover()}>
                   <ImagePlus size={14} />
-                  {archiveCover ? "Сменить обложку" : "Поставить обложку"}
+                  {archiveCover ? t("Сменить обложку") : t("Поставить обложку")}
                 </button>
                 {archiveCover ? (
-                  <button className="ghost-button" onClick={() => void clearArchiveCover()}>
-                    Сбросить
-                  </button>
+                  <button className="ghost-button" onClick={() => void clearArchiveCover()}>{t("Сбросить")}</button>
                 ) : null}
               </div>
             </div>
@@ -350,18 +342,15 @@ export function LibraryView({
 
           {archivedItems.length === 0 ? (
             <div className="empty">
-              <div className="empty-title">Архив пока пуст</div>
-              <div className="empty-text">
-                Уберите плейлист в архив из списка слева. Он останется здесь, и его можно
-                будет открыть без возвращения в боковой список.
-              </div>
+              <div className="empty-title">{t("Архив пока пуст")}</div>
+              <div className="empty-text">{t("Уберите плейлист в архив из списка слева. Он останется здесь, и его можно будет открыть без возвращения в боковой список.")}</div>
             </div>
           ) : null}
 
           {archivedItems.length > 0 ? (
             <>
               <div className="block-head">
-                <h2>Плейлисты</h2>
+                <h2>{t("Плейлисты")}</h2>
                 <span className="block-count">{archivedItems.length}</span>
               </div>
               <div className="archive-grid">
@@ -380,18 +369,16 @@ export function LibraryView({
                           <span className="card-title">{entry.title}</span>
                           {entry.subtitle ? <span className="card-sub">{entry.subtitle}</span> : null}
                         </span>
-                        <span className="archive-open-label"><ListMusic size={12} /> Открыть треки</span>
+                        <span className="archive-open-label"><ListMusic size={12} />{" "}{t("Открыть треки")}</span>
                       </button>
-                      {!item.browseId ? <div className="load-error">Ссылка на плейлист не сохранилась.</div> : null}
+                      {!item.browseId ? <div className="load-error">{t("Ссылка на плейлист не сохранилась.")}</div> : null}
                       <button
                         className="archive-restore"
                         onClick={() => void restorePlaylist(entry.id)}
-                        title="Вернуть в боковой список и убрать из архива"
+                        title={t("Вернуть в боковой список и убрать из архива")}
                         aria-label={`Вернуть из архива: ${entry.title}`}
                       >
-                        <ArchiveRestore size={12} strokeWidth={1.8} />
-                        Вернуть
-                      </button>
+                        <ArchiveRestore size={12} strokeWidth={1.8} />{t("Вернуть")}</button>
                     </div>
                   );
                 })}
@@ -410,9 +397,9 @@ export function LibraryView({
           <LikedPlaylistHeader variant={spotifySource ? "spotify" : "youtube"} items={likedTracks} hasMore={Boolean(continuation)} playlistId={spotifySource ? spotifyId : "LM"} />
           {likedTracks.length === 0 && !continuation ? (
             <div className="empty">
-              <div className="empty-title">{spotifySource ? spotifyBrowseId ? "В плейлисте пока нет треков" : "Любимые треки Spotify ещё не импортированы" : "Пока нет понравившихся треков"}</div>
-              <div className="empty-text">{spotifySource ? "Перенесите любимые треки из Spotify в YouTube Music." : "Ставьте лайки на YouTube Music — они появятся здесь."}</div>
-              {spotifySource ? <button className="ghost-button" onClick={openImport}>Импортировать любимые треки</button> : null}
+              <div className="empty-title">{spotifySource ? spotifyBrowseId ? t("В плейлисте пока нет треков") : t("Любимые треки Spotify ещё не импортированы") : t("Пока нет понравившихся треков")}</div>
+              <div className="empty-text">{spotifySource ? t("Перенесите любимые треки из Spotify в YouTube Music.") : t("Ставьте лайки на YouTube Music — они появятся здесь.")}</div>
+              {spotifySource ? <button className="ghost-button" onClick={openImport}>{t("Импортировать любимые треки")}</button> : null}
             </div>
           ) : (
             <Shelf
@@ -440,8 +427,8 @@ export function LibraryView({
     if (items.length === 0 && !continuation) {
       return (
         <div className="empty">
-          <div className="empty-title">Здесь пока пусто</div>
-          <div className="empty-text">Добавляйте музыку в библиотеку на YouTube Music.</div>
+          <div className="empty-title">{t("Здесь пока пусто")}</div>
+          <div className="empty-text">{t("Добавляйте музыку в библиотеку на YouTube Music.")}</div>
         </div>
       );
     }
@@ -464,8 +451,8 @@ export function LibraryView({
   return (
     <div className="view library-view">
       {!specialPlaylist && tab !== "favorites" ? <header className="view-head library-head">
-        <h1 className="view-title">Библиотека</h1>
-        <div className="tabs library-tabs" role="group" aria-label="Разделы библиотеки">
+        <h1 className="view-title">{t("Библиотека")}</h1>
+        <div className="tabs library-tabs" role="group" aria-label={t("Разделы библиотеки")}>
           {TABS.map(({ value, label }) => (
             <button
               key={value}
@@ -477,13 +464,11 @@ export function LibraryView({
             </button>
           ))}
         </div>
-        <div className="library-import library-import-group" aria-label="Импорт плейлистов">
+        <div className="library-import library-import-group" aria-label={t("Импорт плейлистов")}>
           <button className="ghost-button" onClick={openImport}>
-            <ListMusic size={15} /> Импорт из Spotify
-          </button>
+            <ListMusic size={15} />{t("Импорт из Spotify")}</button>
           <button className="ghost-button" onClick={() => setYandexOpen(true)}>
-            <ListMusic size={15} /> Импорт из Яндекс Музыки
-          </button>
+            <ListMusic size={15} />{t("Импорт из Яндекс Музыки")}</button>
         </div>
       </header> : null}
       {renderContent()}

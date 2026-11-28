@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { isTauri } from "@tauri-apps/api/core";
 import { api, ApiFailure } from "./api";
+import { useLang } from "./i18n";
 import { BackdropProvider, BackdropWash } from "./backdrop";
 import { DownloadsProvider } from "./downloads-provider";
 import { LibraryProvider } from "./library";
@@ -33,6 +34,8 @@ export default function App({
   initialRoute?: Route;
   initialQuery?: string;
 } = {}) {
+  // Redraws the whole tree when the interface language changes.
+  useLang();
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const toastId = useRef(0);
 

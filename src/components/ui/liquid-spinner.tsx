@@ -3,6 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, type HTMLMotionProps } from "motion/react";
 import { cn } from "@/lib/utils";
+import { t } from "../../i18n";
 
 type TextMorphProps = {
   words: string[];
@@ -76,7 +77,7 @@ const WAVE_PATH =
   "C 948.56 36.5, 997.30 7, 1057.63 7 C 1117.96 7, 1139.66 36.5, 1200 36.5 " +
   "L 1200 800 L 0 800 Z";
 
-const DEFAULT_WORDS = ["Загружаем…", "Собираем треки…", "Почти готово…"];
+const DEFAULT_WORDS = [t("Загружаем…"), t("Собираем треки…"), t("Почти готово…")];
 
 export function LiquidWaveSpinner({
   size = "md",

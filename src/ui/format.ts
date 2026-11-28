@@ -1,5 +1,6 @@
 import { localCoverUrl } from "../api";
 import type { Favorite, LocalTrack, MediaItem } from "../types";
+import { t } from "../i18n";
 
 export function smallThumb(item: { thumbs: string[] }): string | undefined {
   return item.thumbs[0];
@@ -27,23 +28,23 @@ export function parseDuration(text: string | null): number {
 }
 
 export const kindLabels: Record<string, string> = {
-  song: "Трек",
-  video: "Видео",
-  album: "Альбом",
-  artist: "Исполнитель",
-  playlist: "Плейлист",
-  episode: "Эпизод",
+  song: t("Трек"),
+  video: t("Видео"),
+  album: t("Альбом"),
+  artist: t("Исполнитель"),
+  playlist: t("Плейлист"),
+  episode: t("Эпизод"),
   unknown: "",
 };
 
 export const kindSections: Record<string, string> = {
-  song: "Треки",
-  video: "Видео",
-  album: "Альбомы",
-  artist: "Исполнители",
-  playlist: "Плейлисты",
-  episode: "Эпизоды",
-  unknown: "Другое",
+  song: t("Треки"),
+  video: t("Видео"),
+  album: t("Альбомы"),
+  artist: t("Исполнители"),
+  playlist: t("Плейлисты"),
+  episode: t("Эпизоды"),
+  unknown: t("Другое"),
 };
 
 export const sectionOrder = ["artist", "song", "video", "album", "playlist", "episode", "unknown"];
@@ -74,7 +75,7 @@ export function localToItem(track: LocalTrack): MediaItem {
   return {
     kind: "song",
     title: track.title || track.path,
-    subtitle: track.artist || "Локальный файл",
+    subtitle: track.artist || t("Локальный файл"),
     // The id doubles as the playable key: the player sends localPath through
     // the localmedia protocol, so no YouTube video id is involved.
     videoId: track.id,

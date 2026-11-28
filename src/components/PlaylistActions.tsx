@@ -4,6 +4,7 @@ import { api } from "../api";
 import { useLibrary } from "../library";
 import { usePlayback } from "../player";
 import type { MediaItem } from "../types";
+import { t } from "../i18n";
 
 interface Props {
   items: MediaItem[];
@@ -39,14 +40,14 @@ export function PlaylistActions({ items, playlistId, hasMore, children }: Props)
       if (token !== generation.current) return;
       const tracks = rows.filter((item) => item.videoId || item.localPath);
       if (!tracks.length) {
-        setMessage("В плейлисте нет доступных треков");
+        setMessage(t("В плейлисте нет доступных треков"));
         return;
       }
       if (action === "like") {
         const added = await addFavorites(tracks);
         if (token === generation.current) {
           const skipped = rows.length - tracks.length;
-          setMessage((added ? `Добавлено в избранное: ${added}` : "Все доступные треки уже в избранном")
+          setMessage((added ? `Добавлено в избранное: ${added}` : t("Все доступные треки уже в избранном"))
             + (skipped ? ` · Недоступно: ${skipped}` : ""));
         }
         return;
@@ -74,18 +75,16 @@ export function PlaylistActions({ items, playlistId, hasMore, children }: Props)
   return <>
     <div className="hero-actions" aria-busy={busy}>
       <button className="solid-button" disabled={disabled} onClick={() => void run("play")}>
-        <Play size={14} fill="currentColor" /> Слушать
-      </button>
-      <button className="round-button" disabled={disabled} title="Перемешать" aria-label="Перемешать" onClick={() => void run("shuffle")}>
+        <Play size={14} fill="currentColor" />{t("Слушать")}</button>
+      <button className="round-button" disabled={disabled} title={t("Перемешать")} aria-label={t("Перемешать")} onClick={() => void run("shuffle")}>
         <Shuffle size={16} />
       </button>
       {playlistId && <button className="ghost-button" disabled={disabled} onClick={() => void run("like")}>
-        <Heart size={15} /> Все треки в избранное
-      </button>}
+        <Heart size={15} />{t("Все треки в избранное")}</button>}
       {children}
     </div>
     {(busy || message) && <p className={failed ? "load-error" : "field-hint playlist-feedback"} role={failed ? "alert" : "status"}>
-      {busy ? "Загружаем треки…" : message}
+      {busy ? t("Загружаем треки…") : message}
     </p>}
   </>;
 }

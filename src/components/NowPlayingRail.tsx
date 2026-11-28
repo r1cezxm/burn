@@ -12,6 +12,7 @@ import { Cover, TrackCover } from "../ui/cover";
 import { favoriteKey } from "../ui/format";
 import { PlaylistPicker } from "./PlaylistPicker";
 import "./NowPlayingRail.css";
+import { t } from "../i18n";
 
 interface Props {
   open: boolean;
@@ -51,12 +52,12 @@ function RailArtist({ artist }: { artist?: ItemRef }) {
   }, [artistId, artistName, attempt]);
 
   const info = state.status === "ready" ? state.info : null;
-  const name = info?.name || artistName || "Исполнитель не указан";
+  const name = info?.name || artistName || t("Исполнитель не указан");
   const meta = state.status === "loading"
-    ? "Загружаем сведения…"
+    ? t("Загружаем сведения…")
     : state.status === "unavailable"
-      ? "Сведения недоступны"
-      : info?.listeners || (artistName ? "Исполнитель" : "");
+      ? t("Сведения недоступны")
+      : info?.listeners || (artistName ? t("Исполнитель") : "");
   const identity = (
     <>
       <span className="npr-avatar" aria-hidden="true">
@@ -72,7 +73,7 @@ function RailArtist({ artist }: { artist?: ItemRef }) {
 
   return (
     <section className="npr-artist" aria-labelledby={labelId}>
-      <h3 className="npr-section-label" id={labelId}>Об исполнителе</h3>
+      <h3 className="npr-section-label" id={labelId}>{t("Об исполнителе")}</h3>
       <div className="npr-artist-row">
         {artistId && navigate ? (
           <button
@@ -96,8 +97,8 @@ function RailArtist({ artist }: { artist?: ItemRef }) {
           <button
             type="button"
             className="npr-icon-button npr-artist-retry"
-            aria-label="Повторить загрузку сведений об исполнителе"
-            title="Повторить загрузку"
+            aria-label={t("Повторить загрузку сведений об исполнителе")}
+            title={t("Повторить загрузку")}
             onClick={() => {
               routeRef.current?.focus();
               setState({ status: "loading" });
@@ -129,10 +130,10 @@ export function NowPlayingRail({ open, onToggle, onOpen }: Props) {
   const artist = current?.artists.find((item) => item.name.trim() && item.browseId.trim())
     ?? current?.artists.find((item) => item.name.trim());
   const album = current?.album;
-  const toggleLabel = open ? "Скрыть панель" : "Показать панель";
+  const toggleLabel = open ? t("Скрыть панель") : t("Показать панель");
 
   return (
-    <aside className={`rail now-playing-rail${open ? "" : " closed"}`} aria-label="Сейчас играет">
+    <aside className={`rail now-playing-rail${open ? "" : " closed"}`} aria-label={t("Сейчас играет")}>
       <header className="npr-head">
         <button
           type="button"
@@ -146,14 +147,14 @@ export function NowPlayingRail({ open, onToggle, onOpen }: Props) {
         >
           {open ? <PanelRightClose size={16} /> : <PanelRightOpen size={16} />}
         </button>
-        {open ? <span className="npr-kicker">Сейчас играет</span> : null}
+        {open ? <span className="npr-kicker">{t("Сейчас играет")}</span> : null}
       </header>
       {!open && current ? (
         <button
           type="button"
           className="npr-mini"
-          aria-label="Показать панель с текущим треком"
-          title="Показать панель"
+          aria-label={t("Показать панель с текущим треком")}
+          title={t("Показать панель")}
           onClick={() => {
             toggleRef.current?.focus();
             onToggle();
@@ -171,8 +172,8 @@ export function NowPlayingRail({ open, onToggle, onOpen }: Props) {
                 type="button"
                 className="npr-art player-artwork-expand"
                 onClick={() => setExpanded(true)}
-                title="Развернуть плеер"
-                aria-label="Развернуть плеер"
+                title={t("Развернуть плеер")}
+                aria-label={t("Развернуть плеер")}
                 aria-haspopup="dialog"
               >
                 <Music2 className="npr-art-placeholder" size={30} strokeWidth={1.5} aria-hidden="true" />
@@ -193,9 +194,9 @@ export function NowPlayingRail({ open, onToggle, onOpen }: Props) {
                   type="button"
                   className="npr-icon-button npr-heart"
                   onClick={() => toggleFavorite(current)}
-                  aria-label="Избранное"
+                  aria-label={t("Избранное")}
                   aria-pressed={isLiked}
-                  title={isLiked ? "Убрать из избранного" : "В избранное"}
+                  title={isLiked ? t("Убрать из избранного") : t("В избранное")}
                 >
                   <Heart size={16} strokeWidth={1.8} fill={isLiked ? "currentColor" : "none"} />
                 </button>
@@ -225,9 +226,7 @@ export function NowPlayingRail({ open, onToggle, onOpen }: Props) {
             {upcoming.length ? (
               <section className="npr-queue" aria-labelledby={queueLabelId}>
                 <h3 className="npr-section-label" id={queueLabelId}>
-                  <ListMusic size={14} strokeWidth={1.7} aria-hidden="true" />
-                  Далее в очереди
-                </h3>
+                  <ListMusic size={14} strokeWidth={1.7} aria-hidden="true" />{t("Далее в очереди")}</h3>
                 <ol className="npr-queue-list">
                   {upcoming.map(({ item, position }) => (
                     <li key={position}>
@@ -250,8 +249,8 @@ export function NowPlayingRail({ open, onToggle, onOpen }: Props) {
         ) : open ? (
           <div className="npr-empty">
             <Music2 size={23} strokeWidth={1.5} aria-hidden="true" />
-            <h2>Ничего не играет</h2>
-            <p>Включите трек, чтобы увидеть обложку, очередь и сведения об исполнителе.</p>
+            <h2>{t("Ничего не играет")}</h2>
+            <p>{t("Включите трек, чтобы увидеть обложку, очередь и сведения об исполнителе.")}</p>
           </div>
         ) : null}
       </div>

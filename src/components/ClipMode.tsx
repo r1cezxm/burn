@@ -4,6 +4,7 @@ import { api } from "../api";
 import type { ClipAudioHandoff } from "../player";
 import type { MediaItem } from "../types";
 import "./clip-mode.css";
+import { t } from "../i18n";
 
 interface ClipModeProps {
   videoId: string;
@@ -25,11 +26,11 @@ const embedTimeout = 16_000;
 
 function errorMessage(code: unknown): string {
   switch (code) {
-    case 100: return "Видео удалено или недоступно.";
+    case 100: return t("Видео удалено или недоступно.");
     case 101:
-    case 150: return "YouTube не разрешает встроенное воспроизведение этого клипа.";
-    case 153: return "Не удалось запустить встроенный плеер YouTube.";
-    default: return "Не удалось воспроизвести клип здесь.";
+    case 150: return t("YouTube не разрешает встроенное воспроизведение этого клипа.");
+    case 153: return t("Не удалось запустить встроенный плеер YouTube.");
+    default: return t("Не удалось воспроизвести клип здесь.");
   }
 }
 
@@ -132,7 +133,7 @@ function ClipSession({ videoId, title, kind, track, audio, onClose, onRetry }: C
         if (!active) return;
         setState({
           status: "error",
-          message: resolvedId ? errorMessage(undefined) : "Не удалось проверить, есть ли клип. Попробуйте ещё раз.",
+          message: resolvedId ? errorMessage(undefined) : t("Не удалось проверить, есть ли клип. Попробуйте ещё раз."),
           videoId: resolvedId,
         });
       }
@@ -150,17 +151,17 @@ function ClipSession({ videoId, title, kind, track, audio, onClose, onRetry }: C
 
   const player = "relay" in state ? state.relay : null;
   const waiting = state.status === "searching" || state.status === "connecting" || state.status === "starting";
-  const statusText = state.status === "searching" ? "Ищем клип…"
-    : state.status === "connecting" ? "Загружаем плеер YouTube…"
-    : state.status === "starting" ? "Запускаем клип…"
-    : state.status === "ready" ? "Нажмите ▶ в плеере YouTube, чтобы запустить клип."
-    : state.status === "unavailable" ? "Доступный клип пока не найден."
+  const statusText = state.status === "searching" ? t("Ищем клип…")
+    : state.status === "connecting" ? t("Загружаем плеер YouTube…")
+    : state.status === "starting" ? t("Запускаем клип…")
+    : state.status === "ready" ? t("Нажмите ▶ в плеере YouTube, чтобы запустить клип.")
+    : state.status === "unavailable" ? t("Доступный клип пока не найден.")
     : state.status === "error" ? state.message
-    : "Клип";
+    : t("Клип");
   const externalId = state.status === "error" ? state.videoId : undefined;
 
   return (
-    <section className="clip-mode" aria-label="Клип YouTube">
+    <section className="clip-mode" aria-label={t("Клип YouTube")}>
       {player && (
         <iframe
           className="clip-mode__player"
@@ -181,7 +182,7 @@ function ClipSession({ videoId, title, kind, track, audio, onClose, onRetry }: C
         </p>
         <div className="clip-mode__actions">
           {(state.status === "unavailable" || state.status === "error") && (
-            <button type="button" onClick={onRetry}><RotateCw size={16} aria-hidden="true" /> Повторить поиск</button>
+            <button type="button" onClick={onRetry}><RotateCw size={16} aria-hidden="true" />{" "}{t("Повторить поиск")}</button>
           )}
           {externalId && (
             <button
@@ -191,14 +192,12 @@ function ClipSession({ videoId, title, kind, track, audio, onClose, onRetry }: C
                 void api.openUrl(`https://www.youtube.com/watch?v=${externalId}`).catch(() => setExternalError(true));
               }}
             >
-              <ExternalLink size={16} aria-hidden="true" /> Открыть на YouTube
-            </button>
+              <ExternalLink size={16} aria-hidden="true" />{t("Открыть на YouTube")}</button>
           )}
           <button type="button" onClick={onClose}>
-            <Music2 size={16} aria-hidden="true" /> Вернуться к музыке
-          </button>
+            <Music2 size={16} aria-hidden="true" />{t("Вернуться к музыке")}</button>
         </div>
-        {externalError && <p role="alert" className="clip-mode__status">Не удалось открыть браузер.</p>}
+        {externalError && <p role="alert" className="clip-mode__status">{t("Не удалось открыть браузер.")}</p>}
       </div>
     </section>
   );

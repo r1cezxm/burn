@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { open as openFolderDialog } from "@tauri-apps/plugin-dialog";
 import { getVersion } from "@tauri-apps/api/app";
-import { Check, FolderOpen, Globe2, ListMusic, MessagesSquare, Palette, Plus, RefreshCw, SlidersHorizontal, UserRound, Volume2, VolumeX, X } from "lucide-react";
+import { Check, FolderOpen, Globe2, Languages, ListMusic, MessagesSquare, Palette, Plus, RefreshCw, SlidersHorizontal, UserRound, Volume2, VolumeX, X } from "lucide-react";
 import { api, ApiFailure } from "../api";
 import { usePlayer } from "../player";
 import { applyPalette, PALETTES, paletteOf } from "../theme";
@@ -12,6 +12,7 @@ import { UpdateSettings } from "./UpdateSettings";
 import { DiscordSettings } from "./DiscordSettings";
 import { SpotifySyncSettings } from "./SpotifySyncSettings";
 import type { useDiscordPresence } from "../discord-presence";
+import { LANGS, langNames, setLang, t, useLang, type Lang } from "../i18n";
 
 interface Props {
   open: boolean;
@@ -25,7 +26,7 @@ interface Props {
 }
 
 const LANGUAGES: Array<{ value: string; label: string }> = [
-  { value: "ru", label: "Русский" },
+  { value: "ru", label: t("Русский") },
   { value: "en", label: "English" },
   { value: "de", label: "Deutsch" },
   { value: "es", label: "Español" },
@@ -33,7 +34,7 @@ const LANGUAGES: Array<{ value: string; label: string }> = [
   { value: "it", label: "Italiano" },
   { value: "pl", label: "Polski" },
   { value: "tr", label: "Türkçe" },
-  { value: "uk", label: "Українська" },
+  { value: "uk", label: t("Українська") },
 ];
 
 const SETTINGS_TABS = [
@@ -43,6 +44,7 @@ const SETTINGS_TABS = [
   { id: "local", label: "Локальная музыка", icon: FolderOpen },
   { id: "playback", label: "Воспроизведение", icon: SlidersHorizontal },
   { id: "discord", label: "Discord", icon: MessagesSquare },
+  { id: "interface", label: "Интерфейс", icon: Languages },
   { id: "catalog", label: "Язык каталога", icon: Globe2 },
   { id: "updates", label: "Обновления", icon: RefreshCw },
 ] as const;
@@ -52,15 +54,15 @@ export type SettingsTab = (typeof SETTINGS_TABS)[number]["id"];
 function PlaybackSettings() {
   const { muted, volume, toggleMute, setVolume } = usePlayer();
   return (
-    <SettingSection title="Воспроизведение">
-      <p className="field-hint">Онлайн-треки играют напрямую, без дополнительных программ.</p>
+    <SettingSection title={t("Воспроизведение")}>
+      <p className="field-hint">{t("Онлайн-треки играют напрямую, без дополнительных программ.")}</p>
       <div className="settings-volume">
-        <label htmlFor="settings-volume">Громкость</label>
+        <label htmlFor="settings-volume">{t("Громкость")}</label>
         <output htmlFor="settings-volume">{Math.round((muted ? 0 : volume) * 100)}%</output>
         <button
           className="icon-button"
           onClick={toggleMute}
-          aria-label={muted ? "Включить звук" : "Выключить звук"}
+          aria-label={muted ? t("Включить звук") : t("Выключить звук")}
         >
           {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
         </button>
@@ -80,10 +82,11 @@ function PlaybackSettings() {
 
 export function SettingsDialog({ open, initialTab, transferTarget, auth, onClose, onAuthChanged, onToast, discord }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const lang = useLang();
   const [tab, setTab] = useState<SettingsTab>(initialTab);
   const [pending, setPending] = useState(false);
   const [version, setVersion] = useState<string | null>(null);
-  const [authMessage, setAuthMessage] = useState("Ожидаем входа…");
+  const [authMessage, setAuthMessage] = useState(t("Ожидаем входа…"));
   const authOperation = useRef(0);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -169,14 +172,14 @@ export function SettingsDialog({ open, initialTab, transferTarget, auth, onClose
         if (cancelled || operation !== authOperation.current) return;
         if (result.status === "granted") {
           setPending(false);
-          onToast("Аккаунт Google проверен и подключён");
+          onToast(t("Аккаунт Google проверен и подключён"));
           onAuthChanged({ signedIn: true, account: result.account });
         } else if (result.status === "denied") {
           setPending(false);
-          setFailure(result.message ?? "Вход отменён");
+          setFailure(result.message ?? t("Вход отменён"));
           return;
         } else {
-          setAuthMessage(result.message ?? "Ожидаем входа…");
+          setAuthMessage(result.message ?? t("Ожидаем входа…"));
         }
         if (result.status === "pending") timer = window.setTimeout(() => void tick(), 1000);
       } catch (error) {
@@ -202,7 +205,7 @@ export function SettingsDialog({ open, initialTab, transferTarget, auth, onClose
     try {
       await api.authOpenSignin();
       if (operation !== authOperation.current) return;
-      setAuthMessage("Завершите вход в окне Google");
+      setAuthMessage(t("Завершите вход в окне Google"));
       setPending(true);
     } catch (error) {
       if (operation !== authOperation.current) return;
@@ -229,7 +232,7 @@ export function SettingsDialog({ open, initialTab, transferTarget, auth, onClose
       const result = await api.authStatus(true);
       if (operation !== authOperation.current) return;
       onAuthChanged(result);
-      onToast(result.signedIn ? "YouTube Music подтвердил вход" : "Сохранённого входа нет");
+      onToast(result.signedIn ? t("YouTube Music подтвердил вход") : t("Сохранённого входа нет"));
     } catch (error) {
       if (operation !== authOperation.current) return;
       if (error instanceof ApiFailure && error.needsAuth) onAuthChanged({ signedIn: false, account: null });
@@ -245,7 +248,7 @@ export function SettingsDialog({ open, initialTab, transferTarget, auth, onClose
     try {
       await api.authSignOut();
       onAuthChanged({ signedIn: false, account: null });
-      onToast("Вы вышли из аккаунта Google");
+      onToast(t("Вы вышли из аккаунта Google"));
     } catch (error) {
       onAuthChanged();
       setFailure(error instanceof Error ? error.message : String(error));
@@ -262,7 +265,7 @@ export function SettingsDialog({ open, initialTab, transferTarget, auth, onClose
     try {
       await api.authReset();
       onAuthChanged({ signedIn: false, account: null });
-      onToast("Вход сброшен, можно войти заново");
+      onToast(t("Вход сброшен, можно войти заново"));
     } catch (error) {
       onAuthChanged();
       setFailure(error instanceof ApiFailure ? error.message : String(error));
@@ -277,7 +280,7 @@ export function SettingsDialog({ open, initialTab, transferTarget, auth, onClose
       picked = await openFolderDialog({
         directory: true,
         multiple: false,
-        title: "Выберите папку с музыкой",
+        title: t("Выберите папку с музыкой"),
       });
     } catch (error) {
       onToast(error instanceof ApiFailure ? error.message : String(error), "error");
@@ -291,7 +294,7 @@ export function SettingsDialog({ open, initialTab, transferTarget, auth, onClose
       onToast(
         found
           ? `Найдено треков: ${found.toLocaleString("ru-RU")}`
-          : "В этой папке не нашлось музыкальных файлов",
+          : t("В этой папке не нашлось музыкальных файлов"),
         found ? "info" : "error",
       );
     } catch (error) {
@@ -359,16 +362,16 @@ export function SettingsDialog({ open, initialTab, transferTarget, auth, onClose
     >
       <div className="dialog-head">
         <div>
-          <h2 className="dialog-title" id="settings-title">Настройки</h2>
+          <h2 className="dialog-title" id="settings-title">{t("Настройки")}</h2>
           {version ? <span className="settings-build">BURN {version}</span> : null}
         </div>
-        <button className="icon-button settings-close" onClick={close} aria-label="Закрыть настройки" title="Закрыть" autoFocus>
+        <button className="icon-button settings-close" onClick={close} aria-label={t("Закрыть настройки")} title={t("Закрыть")} autoFocus>
           <X size={19} />
         </button>
       </div>
 
       <div className="settings-layout">
-        <nav className="settings-nav" aria-label="Разделы настроек">
+        <nav className="settings-nav" aria-label={t("Разделы настроек")}>
           {SETTINGS_TABS.filter(({ id }) => id !== "discord" || discord.supported).map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -376,15 +379,15 @@ export function SettingsDialog({ open, initialTab, transferTarget, auth, onClose
               aria-current={tab === id ? "true" : undefined}
               onClick={() => setTab(id)}
             >
-              <Icon size={17} strokeWidth={1.7} /> <span>{label}</span>
+              <Icon size={17} strokeWidth={1.7} /> <span>{t(label)}</span>
             </button>
           ))}
         </nav>
         <div className="dialog-body" key={tab}>
           {tab === "account" ? (
-            <SettingSection title="Аккаунт Google">
+            <SettingSection title={t("Аккаунт Google")}>
               {!pending && <button className="ghost-button verify-account" onClick={() => void verifyAuth()} disabled={checking || busy}>
-                <RefreshCw size={14} /> {checking ? "Проверяем вход…" : "Проверить подключение"}
+                <RefreshCw size={14} /> {checking ? t("Проверяем вход…") : t("Проверить подключение")}
               </button>}
               {auth?.signedIn ? (
                 <div className="field-group">
@@ -393,67 +396,42 @@ export function SettingsDialog({ open, initialTab, transferTarget, auth, onClose
                       {auth.account?.photo ? <img src={auth.account.photo} alt="" /> : <UserRound size={23} />}
                     </div>
                     <div>
-                      <strong>{auth.account?.name ?? "Вы вошли в Google"}</strong>
-                      <span>{auth.account?.handle ?? "YouTube Music подключён"}</span>
+                      <strong>{auth.account?.name ?? t("Вы вошли в Google")}</strong>
+                      <span>{auth.account?.handle ?? t("YouTube Music подключён")}</span>
                     </div>
-                    <Check size={18} className="settings-check" aria-label="Аккаунт подключён" />
+                    <Check size={18} className="settings-check" aria-label={t("Аккаунт подключён")} />
                   </div>
-                  <p className="field-hint">
-                    Библиотека, понравившиеся треки и плейлисты читаются из вашего аккаунта YouTube
-                    Music.
-                  </p>
+                  <p className="field-hint">{t("Библиотека, понравившиеся треки и плейлисты читаются из вашего аккаунта YouTube Music.")}</p>
                   <div className="actions-row">
-                    <button className="ghost-button" onClick={() => void signOut()} disabled={busy}>
-                      Выйти из аккаунта
-                    </button>
-                    <button className="ghost-button" onClick={() => void resetAuth()} disabled={busy}>
-                      Полный сброс входа
-                    </button>
+                    <button className="ghost-button" onClick={() => void signOut()} disabled={busy}>{t("Выйти из аккаунта")}</button>
+                    <button className="ghost-button" onClick={() => void resetAuth()} disabled={busy}>{t("Полный сброс входа")}</button>
                   </div>
-                  <p className="field-hint">
-                    Сброс стирает сохранённую сессию и все cookie Google в приложении — пригодится,
-                    если вход завис или Google не отдаёт доступ.
-                  </p>
+                  <p className="field-hint">{t("Сброс стирает сохранённую сессию и все cookie Google в приложении — пригодится, если вход завис или Google не отдаёт доступ.")}</p>
                 </div>
               ) : pending ? (
                 <div className="field-group">
-                  <p className="field-hint">
-                    Мы открыли отдельное окно Google. Выберите аккаунт и войдите — как только
-                    вернётесь на YouTube Music, приложение подхватит сессию само.
-                  </p>
+                  <p className="field-hint">{t("Мы открыли отдельное окно Google. Выберите аккаунт и войдите — как только вернётесь на YouTube Music, приложение подхватит сессию само.")}</p>
                   <div className="status-line">
                     <span className="spinner" />
                     {authMessage}
                   </div>
                   <div className="actions-row">
-                    <button className="ghost-button" onClick={() => void cancelAuth()}>
-                      Отменить
-                    </button>
-                    <button className="ghost-button" onClick={() => void resetAuth()} disabled={busy}>
-                      Полный сброс входа
-                    </button>
+                    <button className="ghost-button" onClick={() => void cancelAuth()}>{t("Отменить")}</button>
+                    <button className="ghost-button" onClick={() => void resetAuth()} disabled={busy}>{t("Полный сброс входа")}</button>
                   </div>
                 </div>
               ) : (
                 <div className="field-group">
-                  <p className="field-hint">
-                    Откроется окно Google: выберите аккаунт и войдите. Как только вы вернётесь на
-                    YouTube Music, библиотека, понравившиеся треки и плейлисты появятся в приложении.
-                    Логин и пароль вводятся только на стороне Google.
-                  </p>
+                  <p className="field-hint">{t("Откроется окно Google: выберите аккаунт и войдите. Как только вы вернётесь на YouTube Music, библиотека, понравившиеся треки и плейлисты появятся в приложении. Логин и пароль вводятся только на стороне Google.")}</p>
                   <div className="actions-row">
                     <button className="solid-button" onClick={() => void startAuth()} disabled={busy}>
-                      {busy ? "Подключение…" : "Войти через Google"}
+                      {busy ? t("Подключение…") : t("Войти через Google")}
                     </button>
-                    <button className="ghost-button" onClick={() => void resetAuth()} disabled={busy}>
-                      Полный сброс входа
-                    </button>
+                    <button className="ghost-button" onClick={() => void resetAuth()} disabled={busy}>{t("Полный сброс входа")}</button>
                   </div>
                 </div>
               )}
-              <button className="ghost-button" onClick={() => onAuthChanged()} disabled={busy || pending}>
-                Повторить проверку подключения
-              </button>
+              <button className="ghost-button" onClick={() => onAuthChanged()} disabled={busy || pending}>{t("Повторить проверку подключения")}</button>
               {failure ? <p className="field-hint" role="alert" style={{ color: "var(--accent)" }}>{failure}</p> : null}
             </SettingSection>
           ) : null}
@@ -461,16 +439,11 @@ export function SettingsDialog({ open, initialTab, transferTarget, auth, onClose
           {tab === "discord" && discord.supported ? <DiscordSettings {...discord} /> : null}
           {tab === "updates" && open ? <UpdateSettings /> : null}
           {tab === "local" ? (
-            <SettingSection title="Локальная музыка">
-              <p className="field-hint">
-                Добавьте папки с файлами на этом компьютере — приложение прочитает их теги и покажет
-                треки в библиотеке, рядом с онлайн-музыкой.
-              </p>
+            <SettingSection title={t("Локальная музыка")}>
+              <p className="field-hint">{t("Добавьте папки с файлами на этом компьютере — приложение прочитает их теги и покажет треки в библиотеке, рядом с онлайн-музыкой.")}</p>
               {localStatus && roots.length === 0 && !scanning ? (
                 <div className="settings-soft-row">
-                  <FolderOpen size={17} />
-                  Папки ещё не добавлены
-                </div>
+                  <FolderOpen size={17} />{t("Папки ещё не добавлены")}</div>
               ) : roots.length > 0 ? (
                 <div className="folder-list">
                   {roots.map((root) => (
@@ -484,9 +457,7 @@ export function SettingsDialog({ open, initialTab, transferTarget, auth, onClose
                         className="ghost-button"
                         onClick={() => void removeFolder(root)}
                         disabled={scanning}
-                      >
-                        Убрать
-                      </button>
+                      >{t("Убрать")}</button>
                     </div>
                   ))}
                 </div>
@@ -494,26 +465,24 @@ export function SettingsDialog({ open, initialTab, transferTarget, auth, onClose
               {localError ? (
                 <div className="actions-row">
                   <span role="alert">{localError}</span>
-                  <button className="ghost-button" onClick={() => setLocalRevision((value) => value + 1)}>Попробовать снова</button>
+                  <button className="ghost-button" onClick={() => setLocalRevision((value) => value + 1)}>{t("Попробовать снова")}</button>
                 </div>
               ) : roots.length > 0 || scanning || !localStatus ? (
                 <div className="status-line" role="status">
                   <span className={`status-dot ${scanning || !localStatus ? "" : "ok"}`} />
                   {localCount === null
-                    ? "Индексируем…"
-                    : `Треков в библиотеке: ${localCount.toLocaleString("ru-RU")}${scanning ? " — сканируем…" : ""}`}
+                    ? t("Индексируем…")
+                    : `Треков в библиотеке: ${localCount.toLocaleString("ru-RU")}${scanning ? t(" — сканируем…") : ""}`}
                 </div>
               ) : null}
               <div className="actions-row">
                 <button className="solid-button" onClick={() => void addFolder()} disabled={scanning || (!localStatus && !localError)}>
                   <Plus size={16} />
-                  {scanning ? "Сканируем…" : "Добавить папку"}
+                  {scanning ? t("Сканируем…") : t("Добавить папку")}
                 </button>
                 {roots.length > 0 ? (
                   <button className="ghost-button" onClick={() => void rescan()} disabled={scanning}>
-                    <RefreshCw size={14} />
-                    Пересканировать
-                  </button>
+                    <RefreshCw size={14} />{t("Пересканировать")}</button>
                 ) : null}
               </div>
             </SettingSection>
@@ -521,10 +490,8 @@ export function SettingsDialog({ open, initialTab, transferTarget, auth, onClose
           {tab === "spotify" && <SpotifySyncSettings key={auth?.account?.handle ?? auth?.account?.name ?? ""}
             initialTarget={transferTarget} signedIn={Boolean(auth?.signedIn)} onGoogleSignIn={() => setTab("account")} />}
           {tab === "appearance" ? (
-            <SettingSection title="Оформление">
-              <p className="field-hint">
-                Палитра задаёт цвет подсветки: активный раздел, играющий трек, ползунки и фон окна.
-              </p>
+            <SettingSection title={t("Оформление")}>
+              <p className="field-hint">{t("Палитра задаёт цвет подсветки: активный раздел, играющий трек, ползунки и фон окна.")}</p>
               <div className="palette-grid">
                 {PALETTES.map((option) => {
                   const active = option.id === palette;
@@ -549,19 +516,36 @@ export function SettingsDialog({ open, initialTab, transferTarget, auth, onClose
               </div>
             </SettingSection>
           ) : null}
-          {tab === "catalog" ? (
-            <SettingSection title="Язык каталога">
+          {tab === "interface" ? (
+            <SettingSection title={t("Интерфейс")}>
               <p className="field-hint">
-                Язык названий разделов и метаданных, которые отдаёт YouTube Music.
+                {t("Язык кнопок, меню и подписей в приложении.")}
               </p>
               <select
                 className="text-input"
-                aria-label="Язык каталога"
+                aria-label={t("Язык интерфейса")}
+                value={lang}
+                onChange={(event) => setLang(event.target.value as Lang)}
+              >
+                {LANGS.map((code) => (
+                  <option key={code} value={code}>
+                    {langNames[code]}
+                  </option>
+                ))}
+              </select>
+            </SettingSection>
+          ) : null}
+          {tab === "catalog" ? (
+            <SettingSection title={t("Язык каталога")}>
+              <p className="field-hint">{t("Язык названий разделов и метаданных, которые отдаёт YouTube Music.")}</p>
+              <select
+                className="text-input"
+                aria-label={t("Язык каталога")}
                 value={language}
                 onChange={(event) => {
                   setLanguage(event.target.value);
                   void saveSettings({ language: event.target.value });
-                  onToast("Язык сохранён, переоткройте раздел для обновления");
+                  onToast(t("Язык сохранён, переоткройте раздел для обновления"));
                 }}
               >
                 {LANGUAGES.map((option) => (

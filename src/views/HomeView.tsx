@@ -5,6 +5,7 @@ import { Shelf } from "../components/Shelf";
 import { LiquidWaveSpinner } from "../components/ui/liquid-spinner";
 import { usePlayback } from "../player";
 import type { MediaItem, Section } from "../types";
+import { t } from "../i18n";
 
 interface Props {
   onOpen: (item: MediaItem) => void;
@@ -38,29 +39,26 @@ export function HomeView({ onOpen }: Props) {
   return (
     <div className="view home-view">
       <header className="view-head">
-        <h1 className="view-title">Главная</h1>
+        <h1 className="view-title">{t("Главная")}</h1>
         <button className="ghost-button" onClick={reload} disabled={!sections && !error}>
-          <RefreshCw size={13} strokeWidth={1.8} /> Обновить
-        </button>
+          <RefreshCw size={13} strokeWidth={1.8} />{t("Обновить")}</button>
       </header>
 
       {error ? (
         <div className="empty">
-          <div className="empty-title">Не удалось загрузить подборки</div>
+          <div className="empty-title">{t("Не удалось загрузить подборки")}</div>
           <div className="empty-text">{error}</div>
-          <button className="ghost-button" onClick={reload}>
-            Попробовать снова
-          </button>
+          <button className="ghost-button" onClick={reload}>{t("Попробовать снова")}</button>
         </div>
       ) : !sections ? (
         <LiquidWaveSpinner
           size="md"
-          words={["Собираем подборки…", "Подбираем под вас…", "Почти готово…"]}
+          words={[t("Собираем подборки…"), t("Подбираем под вас…"), t("Почти готово…")]}
         />
       ) : sections.length === 0 ? (
         <div className="empty">
-          <div className="empty-title">Подборок пока нет</div>
-          <div className="empty-text">Попробуйте обновить эту страницу позже.</div>
+          <div className="empty-title">{t("Подборок пока нет")}</div>
+          <div className="empty-text">{t("Попробуйте обновить эту страницу позже.")}</div>
         </div>
       ) : (
         sections.map((section, index) => (

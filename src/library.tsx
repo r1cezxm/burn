@@ -12,6 +12,7 @@ import { api, ApiFailure, archiveCoverUrl } from "./api";
 import { toFavorite } from "./ui/format";
 import { playlistChanged } from "./ui/playlist-changes";
 import type { ArchiveState, ArchivedPlaylist, AuthStatus, Favorite, MediaItem } from "./types";
+import { t } from "./i18n";
 
 /// Older builds kept the archive as playlist ids in localStorage; it is now a
 /// real local list, and those ids are migrated once the playlists load.
@@ -155,7 +156,7 @@ export function LibraryProvider({ auth, onToast, children }: Props) {
               ? [favorite, ...current]
               : current.filter((entry) => entry.id !== favorite.id),
           );
-          onToast("Не удалось сохранить избранное", "error");
+          onToast(t("Не удалось сохранить избранное"), "error");
         })
         .finally(() => favoriteRequests.current.delete(favorite.id));
     },
@@ -211,7 +212,7 @@ export function LibraryProvider({ auth, onToast, children }: Props) {
       })
       .catch((error) => {
         if (request !== playlistRequest.current) return;
-        onToast(error instanceof Error ? error.message : "Не удалось загрузить плейлисты", "error");
+        onToast(error instanceof Error ? error.message : t("Не удалось загрузить плейлисты"), "error");
       });
   }, [auth?.signedIn, auth?.account?.handle, auth?.account?.name, onToast]);
 
@@ -219,7 +220,7 @@ export function LibraryProvider({ auth, onToast, children }: Props) {
 
   const syncFavorites = useCallback(async () => {
     if (!accountKey) {
-      if (auth?.signedIn) setFavoriteSync({ state: "error", message: "YouTube Music не вернул адрес канала. Повторите проверку аккаунта в настройках перед синхронизацией.", playlistId: null });
+      if (auth?.signedIn) setFavoriteSync({ state: "error", message: t("YouTube Music не вернул адрес канала. Повторите проверку аккаунта в настройках перед синхронизацией."), playlistId: null });
       return;
     }
     if (!favoritesLoaded.current || syncRunning.current) {
@@ -229,7 +230,7 @@ export function LibraryProvider({ auth, onToast, children }: Props) {
     syncRunning.current = true;
     syncAgain.current = false;
     const version = favoriteVersion.current;
-    setFavoriteSync((current) => ({ ...current, state: "syncing", message: "Синхронизация с YouTube Music…" }));
+    setFavoriteSync((current) => ({ ...current, state: "syncing", message: t("Синхронизация с YouTube Music…") }));
     try {
       const report = await api.favoritesSync();
       if (currentAccount.current !== accountKey) return;
@@ -239,7 +240,7 @@ export function LibraryProvider({ auth, onToast, children }: Props) {
         syncAgain.current = true;
       }
       lastSync.current = Date.now();
-      setFavoriteSync({ state: "idle", message: "Синхронизировано с плейлистом «Любимые треки»", playlistId: report.playlistId });
+      setFavoriteSync({ state: "idle", message: t("Синхронизировано с плейлистом «Любимые треки»"), playlistId: report.playlistId });
       refreshPlaylists();
     } catch (error) {
       if (currentAccount.current !== accountKey) return;
@@ -293,7 +294,7 @@ export function LibraryProvider({ auth, onToast, children }: Props) {
     async (title: string, videoId: string | null) => {
       const name = title.trim();
       if (!name) {
-        onToast("Назовите плейлист", "error");
+        onToast(t("Назовите плейлист"), "error");
         return false;
       }
       try {
@@ -315,7 +316,7 @@ export function LibraryProvider({ auth, onToast, children }: Props) {
       if (!id) return;
       try {
         applyArchive(await api.archiveAdd(toArchived(item, id)));
-        onToast("Плейлист убран в локальный архив");
+        onToast(t("Плейлист убран в локальный архив"));
       } catch (error) {
         onToast(error instanceof ApiFailure ? error.message : String(error), "error");
       }
@@ -327,7 +328,7 @@ export function LibraryProvider({ auth, onToast, children }: Props) {
     async (id: string) => {
       try {
         applyArchive(await api.archiveRemove(id));
-        onToast("Плейлист вернулся из архива");
+        onToast(t("Плейлист вернулся из архива"));
       } catch (error) {
         onToast(error instanceof ApiFailure ? error.message : String(error), "error");
       }
@@ -339,7 +340,7 @@ export function LibraryProvider({ auth, onToast, children }: Props) {
     async (path: string) => {
       try {
         applyArchive(await api.archiveCoverSet(path));
-        onToast("Обложка архива обновлена");
+        onToast(t("Обложка архива обновлена"));
       } catch (error) {
         onToast(error instanceof ApiFailure ? error.message : String(error), "error");
       }
@@ -350,7 +351,7 @@ export function LibraryProvider({ auth, onToast, children }: Props) {
   const clearArchiveCover = useCallback(async () => {
     try {
       applyArchive(await api.archiveCoverClear());
-      onToast("У архива снова стандартная обложка");
+      onToast(t("У архива снова стандартная обложка"));
     } catch (error) {
       onToast(error instanceof ApiFailure ? error.message : String(error), "error");
     }

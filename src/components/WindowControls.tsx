@@ -2,6 +2,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Copy, Minus, Square, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { isAndroid } from "../platform";
+import { t } from "../i18n";
 
 export function WindowControls() {
   const [maximized, setMaximized] = useState(false);
@@ -33,17 +34,17 @@ export function WindowControls() {
   };
 
   if (isAndroid) return null;
-  const maximizeLabel = maximized ? "Восстановить окно" : "Развернуть окно";
+  const maximizeLabel = maximized ? t("Восстановить окно") : t("Развернуть окно");
   return (
-    <div className="window-corner" role="group" aria-label="Управление окном">
+    <div className="window-corner" role="group" aria-label={t("Управление окном")}>
       <div className="window-controls">
-        <button type="button" onClick={() => void act("minimize")} aria-label="Свернуть окно" title="Свернуть окно">
+        <button type="button" onClick={() => void act("minimize")} aria-label={t("Свернуть окно")} title={t("Свернуть окно")}>
           <Minus size={15} strokeWidth={1.4} aria-hidden />
         </button>
         <button type="button" onClick={() => void act("toggleMaximize")} aria-label={maximizeLabel} title={maximizeLabel}>
           {maximized ? <Copy size={12} strokeWidth={1.4} aria-hidden /> : <Square size={11} strokeWidth={1.4} aria-hidden />}
         </button>
-        <button className="window-close" type="button" onClick={() => void act("close")} aria-label="Закрыть окно" title="Закрыть окно">
+        <button className="window-close" type="button" onClick={() => void act("close")} aria-label={t("Закрыть окно")} title={t("Закрыть окно")}>
           <X size={15} strokeWidth={1.4} aria-hidden />
         </button>
       </div>

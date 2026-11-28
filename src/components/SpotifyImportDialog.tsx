@@ -5,6 +5,7 @@ import { api, ApiFailure } from "../api";
 import { useLibrary } from "../library";
 import { rememberSpotifyImport, useSpotifyLikedPlaylists } from "../ui/liked-playlists";
 import type { SpotifyImportProgress, SpotifyImportResult, SpotifyPlaylist } from "../types";
+import { t } from "../i18n";
 
 interface Props {
   open: boolean;
@@ -14,16 +15,16 @@ interface Props {
 }
 
 const STAGE_TEXT: Record<SpotifyImportProgress["stage"], string> = {
-  fetch: "Читаем плейлист Spotify",
-  match: "Ищем треки на YouTube Music",
-  create: "Создаём плейлист",
-  add: "Добавляем треки",
-  cover: "Переносим обложку",
-  done: "Готово",
+  fetch: t("Читаем плейлист Spotify"),
+  match: t("Ищем треки на YouTube Music"),
+  create: t("Создаём плейлист"),
+  add: t("Добавляем треки"),
+  cover: t("Переносим обложку"),
+  done: t("Готово"),
 };
 
 function describe(progress: SpotifyImportProgress | null): string {
-  const stage = progress ? STAGE_TEXT[progress.stage] : "Готовимся";
+  const stage = progress ? STAGE_TEXT[progress.stage] : t("Готовимся");
   if (!progress || progress.total === 0) return `${stage}…`;
   if (progress.stage !== "match" && progress.stage !== "add") return `${stage}…`;
   return `${stage} — ${progress.done} из ${progress.total}`;
@@ -153,12 +154,12 @@ export function SpotifyImportDialog({ open, onClose, onImported, onCheckTransfer
     const id = begin("import");
     if (!id) return;
     const source = liked ? "liked" : preview?.id ?? url.trim();
-    link.current = { account: accountKey, source, title: liked ? "Любимые треки Spotify" : preview?.name ?? "Плейлист Spotify" };
+    link.current = { account: accountKey, source, title: liked ? t("Любимые треки Spotify") : preview?.name ?? t("Плейлист Spotify") };
     try {
-      if (!listener.current) throw new Error("Прогресс импорта ещё не подключён");
+      if (!listener.current) throw new Error(t("Прогресс импорта ещё не подключён"));
       await listener.current;
       if (active.current?.id !== id) return;
-      if (active.current.cancelRequested) throw new Error("Импорт отменён. Плейлист не создавался.");
+      if (active.current.cancelRequested) throw new Error(t("Импорт отменён. Плейлист не создавался."));
       active.current.dispatched = true;
       const report = liked
         ? await api.spotifyImportLiked(null, null, false, id)
@@ -185,7 +186,7 @@ export function SpotifyImportDialog({ open, onClose, onImported, onCheckTransfer
       if (!stopped && active.current?.id === operation.id) {
         operation.cancelRequested = false;
         setCancelling(false);
-        setError("Импорт ещё запускается или уже завершён. Если он продолжается, нажмите «Остановить» ещё раз.");
+        setError(t("Импорт ещё запускается или уже завершён. Если он продолжается, нажмите «Остановить» ещё раз."));
       }
     } catch (thrown) {
       if (active.current?.id === operation.id) {
@@ -201,7 +202,7 @@ export function SpotifyImportDialog({ open, onClose, onImported, onCheckTransfer
     try {
       const status = await api.spotifySignIn();
       if (active.current?.id !== id) return;
-      if (!status.signedIn) throw new Error("Вход в Spotify не завершён");
+      if (!status.signedIn) throw new Error(t("Вход в Spotify не завершён"));
       setNeedsAuth(false);
       setSpotifySignedIn(true);
     } catch (thrown) {
@@ -224,23 +225,20 @@ export function SpotifyImportDialog({ open, onClose, onImported, onCheckTransfer
     }}>
       <header className="dialog-head">
         <div>
-          <h2 id="spotify-import-title" className="dialog-title">Импорт из Spotify</h2>
+          <h2 id="spotify-import-title" className="dialog-title">{t("Импорт из Spotify")}</h2>
         </div>
-        <button className="icon-button settings-close" onClick={onClose} disabled={busy !== null} aria-label="Закрыть">
+        <button className="icon-button settings-close" onClick={onClose} disabled={busy !== null} aria-label={t("Закрыть")}>
           <X size={18} />
         </button>
       </header>
 
       <div className="spotify-body">
-        <p className="field-hint">
-          Вставьте ссылку на плейлист Spotify. Для закрытого плейлиста нужен вход в Spotify. Приложение найдёт те же
-          треки на YouTube Music и создаст копию с тем же названием и обложкой.
-        </p>
+        <p className="field-hint">{t("Вставьте ссылку на плейлист Spotify. Для закрытого плейлиста нужен вход в Spotify. Приложение найдёт те же треки на YouTube Music и создаст копию с тем же названием и обложкой.")}</p>
 
         <div className="spotify-row">
           <input
             className="text-input"
-            aria-label="Ссылка на плейлист Spotify"
+            aria-label={t("Ссылка на плейлист Spotify")}
             placeholder="https://open.spotify.com/playlist/…"
             value={url}
             disabled={busy !== null}
@@ -257,25 +255,25 @@ export function SpotifyImportDialog({ open, onClose, onImported, onCheckTransfer
             }}
           />
           <button className="ghost-button" onClick={check} disabled={busy !== null || !url.trim()}>
-            {busy === "preview" ? "Читаем…" : "Проверить"}
+            {busy === "preview" ? t("Читаем…") : t("Проверить")}
           </button>
         </div>
 
         <div className="spotify-liked">
           <div className="spotify-liked-text">
-            <strong>Любимые треки</strong>
+            <strong>{t("Любимые треки")}</strong>
             <span>
-              {sources.playlistId ? "Любимые треки уже перенесены. Можно проверить плейлист и добавить новые." :
-                "Песни с отметкой «Мне нравится» попадут в отдельный плейлист YouTube Music."}
+              {sources.playlistId ? t("Любимые треки уже перенесены. Можно проверить плейлист и добавить новые.") :
+                t("Песни с отметкой «Мне нравится» попадут в отдельный плейлист YouTube Music.")}
             </span>
           </div>
           {spotifySignedIn ? (
             <button className="ghost-button" onClick={() => sources.playlistId ? onCheckTransfer(sources.playlistId) : void run(true)} disabled={busy !== null}>
-              {busy === "import" ? "Импортируем…" : sources.playlistId ? "Проверить перенос" : "Перенести любимые треки"}
+              {busy === "import" ? t("Импортируем…") : sources.playlistId ? t("Проверить перенос") : t("Перенести любимые треки")}
             </button>
           ) : (
             <button className="ghost-button" onClick={signIn} disabled={busy !== null}>
-              {busy === "auth" ? "Ждём вход в Spotify…" : "Войти в Spotify"}
+              {busy === "auth" ? t("Ждём вход в Spotify…") : t("Войти в Spotify")}
             </button>
           )}
         </div>
@@ -284,7 +282,7 @@ export function SpotifyImportDialog({ open, onClose, onImported, onCheckTransfer
 
         {needsAuth ? (
           <button className="solid-button" onClick={signIn} disabled={busy !== null}>
-            {busy === "auth" ? "Ждём вход в Spotify…" : "Войти в Spotify"}
+            {busy === "auth" ? t("Ждём вход в Spotify…") : t("Войти в Spotify")}
           </button>
         ) : null}
 
@@ -300,8 +298,7 @@ export function SpotifyImportDialog({ open, onClose, onImported, onCheckTransfer
             <div className="spotify-preview-text">
               <div className="spotify-name">{preview.name}</div>
               <div className="spotify-meta">
-                {preview.tracks.length} треков
-                {preview.cover ? " · обложка найдена" : " · без обложки"}
+                {preview.tracks.length}{t("треков")}{preview.cover ? t(" · обложка найдена") : t(" · без обложки")}
               </div>
               <div className="spotify-preview-list">
                 {preview.tracks.slice(0, 5).map((track, index) => (
@@ -310,7 +307,7 @@ export function SpotifyImportDialog({ open, onClose, onImported, onCheckTransfer
                     {track.artists.length > 0 ? ` — ${track.artists.join(", ")}` : ""}
                   </div>
                 ))}
-                {preview.tracks.length > 5 ? <div>и ещё {preview.tracks.length - 5}…</div> : null}
+                {preview.tracks.length > 5 ? <div>{t("и ещё")}{" "}{preview.tracks.length - 5}…</div> : null}
               </div>
             </div>
           </div>
@@ -318,42 +315,39 @@ export function SpotifyImportDialog({ open, onClose, onImported, onCheckTransfer
 
         {preview && !result ? (
           <button className="solid-button" onClick={() => previous ? onCheckTransfer(previous) : void run()} disabled={busy !== null}>
-            {busy === "import" ? "Импортируем…" : previous ? "Проверить существующий перенос" : "Импортировать в YouTube Music"}
+            {busy === "import" ? t("Импортируем…") : previous ? t("Проверить существующий перенос") : t("Импортировать в YouTube Music")}
           </button>
         ) : null}
 
         {busy === "import" ? (
           <div className="spotify-progress" role="status" aria-live="polite">
-            <div className="spotify-progress-text">{cancelling ? "Останавливаем импорт…" : describe(progress)}</div>
+            <div className="spotify-progress-text">{cancelling ? t("Останавливаем импорт…") : describe(progress)}</div>
             {percent !== null ? (
-              <div className="spotify-bar" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Прогресс импорта">
+              <div className="spotify-bar" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label={t("Прогресс импорта")}>
                 <span style={{ width: `${percent}%` }} />
               </div>
             ) : null}
             <button className="ghost-button" onClick={() => void cancel()} disabled={cancelling}>
-              {cancelling ? "Останавливаем…" : "Остановить"}
+              {cancelling ? t("Останавливаем…") : t("Остановить")}
             </button>
-            <p className="field-hint">До создания плейлиста отмена ничего не изменит. После создания сохранится уже добавленная часть; текущий запрос сначала завершится.</p>
+            <p className="field-hint">{t("До создания плейлиста отмена ничего не изменит. После создания сохранится уже добавленная часть; текущий запрос сначала завершится.")}</p>
           </div>
         ) : null}
 
         {result ? (
           <div className="spotify-result">
-            <div className="spotify-name">
-              Плейлист «{result.title}» создан: {result.added} из {result.total} треков
-            </div>
-            <button className="ghost-button" onClick={() => onCheckTransfer(result.playlistId)}>Проверить перенос</button>
+            <div className="spotify-name">{t("Плейлист «")}{result.title}{t("» создан:")}{" "}{result.added}{" "}{t("из")}{" "}{result.total}{t("треков")}</div>
+            <button className="ghost-button" onClick={() => onCheckTransfer(result.playlistId)}>{t("Проверить перенос")}</button>
             <div className="spotify-meta">
               {result.cover
-                ? "Обложка перенесена"
+                ? t("Обложка перенесена")
                 : result.coverError
                   ? `Обложку поставить не удалось: ${result.coverError}`
-                  : "Без обложки"}
+                  : t("Без обложки")}
             </div>
             {result.unmatched.length > 0 ? (
               <div className="spotify-unmatched">
-                <div className="spotify-meta">
-                  Не нашлось на YouTube Music — {result.unmatched.length}:
+                <div className="spotify-meta">{t("Не нашлось на YouTube Music —")}{result.unmatched.length}:
                 </div>
                 {result.unmatched.slice(0, 12).map((track, index) => (
                   <div key={`${track.title}-${index}`}>
@@ -362,16 +356,14 @@ export function SpotifyImportDialog({ open, onClose, onImported, onCheckTransfer
                   </div>
                 ))}
                 {result.unmatched.length > 12 ? (
-                  <div>и ещё {result.unmatched.length - 12}…</div>
+                  <div>{t("и ещё")}{" "}{result.unmatched.length - 12}…</div>
                 ) : null}
               </div>
             ) : (
-              <div className="spotify-meta">Все треки нашлись.</div>
+              <div className="spotify-meta">{t("Все треки нашлись.")}</div>
             )}
             <p className="field-hint">
-              {result.added + result.unmatched.length < result.total ? "Повторяющиеся совпадения добавлены один раз. " : ""}
-              Плейлист уже в библиотеке — обновите список в сайдбаре, если его там ещё нет.
-            </p>
+              {result.added + result.unmatched.length < result.total ? t("Повторяющиеся совпадения добавлены один раз. ") : ""}{t("Плейлист уже в библиотеке — обновите список в сайдбаре, если его там ещё нет.")}</p>
           </div>
         ) : null}
       </div>

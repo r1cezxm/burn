@@ -2,6 +2,7 @@ import { ListPlus, Plus } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLibrary } from "../library";
+import { t } from "../i18n";
 
 interface Props {
   videoId: string | null;
@@ -80,8 +81,8 @@ export function PlaylistPicker({ videoId, placement = "down", className, title }
       <button
         className="ctl small"
         ref={triggerRef}
-        title={disabled ? "Выберите трек" : (title ?? "Добавить в плейлист")}
-        aria-label={title ?? "Добавить в плейлист"}
+        title={disabled ? t("Выберите трек") : (title ?? t("Добавить в плейлист"))}
+        aria-label={title ?? t("Добавить в плейлист")}
         aria-haspopup="dialog"
         aria-controls={open ? panelId : undefined}
         aria-expanded={open}
@@ -92,8 +93,8 @@ export function PlaylistPicker({ videoId, placement = "down", className, title }
       </button>
 
       {open && videoId ? createPortal(
-        <div ref={panelRef} id={panelId} className="picker-panel picker-portal" role="dialog" aria-label="Добавить в плейлист" onClick={(event) => event.stopPropagation()}>
-          <div className="picker-head">В плейлист</div>
+        <div ref={panelRef} id={panelId} className="picker-panel picker-portal" role="dialog" aria-label={t("Добавить в плейлист")} onClick={(event) => event.stopPropagation()}>
+          <div className="picker-head">{t("В плейлист")}</div>
           <div className="picker-list">
             {playlists.map((playlist) => (
               <button
@@ -113,14 +114,14 @@ export function PlaylistPicker({ videoId, placement = "down", className, title }
               </button>
             ))}
             {playlists.length === 0 ? (
-              <div className="picker-empty">Плейлистов пока нет</div>
+              <div className="picker-empty">{t("Плейлистов пока нет")}</div>
             ) : null}
           </div>
 
           <div className="picker-new">
             <input
               value={draft}
-              placeholder="Новый плейлист"
+              placeholder={t("Новый плейлист")}
               spellCheck={false}
               onChange={(event) => setDraft(event.target.value)}
               onKeyDown={async (event) => {
@@ -134,7 +135,7 @@ export function PlaylistPicker({ videoId, placement = "down", className, title }
             <button
               className="picker-new-go"
               disabled={busy || !draft.trim()}
-              title="Создать и добавить"
+              title={t("Создать и добавить")}
               onClick={async () => {
                 setBusy(true);
                 const done = await createPlaylistWith(draft, videoId);

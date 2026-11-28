@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { api } from "./api";
 import { applyDownloads, downloadLine } from "./downloads";
 import type { DownloadProgress, DownloadsSnapshot } from "./types";
+import { t } from "./i18n";
 
 interface DownloadsApi {
   snapshot: DownloadsSnapshot;
@@ -54,7 +55,7 @@ export function DownloadsProvider({ children }: { children: ReactNode }) {
             else delete next[entry.videoId];
             return next;
           });
-          if (entry.state === "error") setError(entry.message ?? "Не удалось скачать трек");
+          if (entry.state === "error") setError(entry.message ?? t("Не удалось скачать трек"));
           if (entry.state === "done") refresh();
         }),
       );

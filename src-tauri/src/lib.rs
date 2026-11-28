@@ -476,6 +476,7 @@ async fn auth_status(
         }
         Err(Error::Auth(message)) => {
             state.ytm.sign_out().await?;
+            state.audio.set_cookies(None).await;
             signin.invalidate();
             Err(Error::Auth(message))
         }
@@ -578,6 +579,10 @@ fn watch_signin(state: Arc<AppState>, app: tauri::AppHandle, generation: u64) {
                     Ok(Ok(account)) => {
                         match state.ytm.store_session(session).await {
                             Ok(()) => {
+                                state
+                                    .audio
+                                    .set_cookies(state.ytm.session_cookies().await)
+                                    .await;
                                 signin.finish(generation, Phase::Ready(account));
                             }
                             Err(_) => {
@@ -685,7 +690,9 @@ async fn auth_sign_out(
     if let Some(window) = app.get_webview_window(SIGNIN_WINDOW) {
         let _ = window.close();
     }
-    state.ytm.sign_out().await
+    state.ytm.sign_out().await?;
+    state.audio.set_cookies(None).await;
+    Ok(())
 }
 
 #[tauri::command]
@@ -696,6 +703,7 @@ async fn auth_reset(state: tauri::State<'_, Arc<AppState>>, app: tauri::AppHandl
         let _ = window.close();
     }
     state.ytm.sign_out().await?;
+    state.audio.set_cookies(None).await;
     let main = app
         .get_webview_window("main")
         .ok_or_else(|| Error::io("Главное окно не найдено"))?;
@@ -1143,6 +1151,7 @@ pub fn run() {
             tauri::async_runtime::block_on(async {
                 state.ytm.set_language(&loaded).await;
                 state.ytm.load_session().await;
+                state.audio.set_cookies(state.ytm.session_cookies().await).await;
             });
 
             let scanner = state.local.clone();

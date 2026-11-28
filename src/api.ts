@@ -27,6 +27,7 @@ import type {
   SpotifyPlaylist,
   SpotifyStatus,
 } from "./types";
+import { t } from "./i18n";
 
 export class ApiFailure extends Error {
   readonly needsAuth: boolean;
@@ -98,7 +99,7 @@ export const api = {
   libraryPlaylists: () => call<Section[]>("library_playlists").then((sections) => sections.map((section) => ({
     ...section,
     items: section.items.map((item) => item.playlistId === "LM" || item.browseId === "VLLM"
-      ? { ...item, title: "Любимые треки YouTube" }
+      ? { ...item, title: t("Любимые треки YouTube") }
       : item),
   }))),
   libraryAlbums: () => call<Section[]>("library_albums"),

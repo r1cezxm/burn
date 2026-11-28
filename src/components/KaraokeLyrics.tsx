@@ -4,6 +4,7 @@ import { api, ApiFailure } from "../api";
 import type { Lyrics, MediaItem } from "../types";
 import { activeLineIndex, clockToSeconds } from "../ui/lyrics";
 import { smallThumb } from "../ui/format";
+import { t } from "../i18n";
 
 const SCROLL_MS = 780;
 
@@ -32,7 +33,7 @@ export function KaraokeLyrics({
       },
       (error: unknown) => {
         if (!cancelled) {
-          setResult({ error: error instanceof ApiFailure ? error.message : "Не удалось загрузить текст." });
+          setResult({ error: error instanceof ApiFailure ? error.message : t("Не удалось загрузить текст.") });
         }
       },
     );
@@ -65,11 +66,11 @@ export function KaraokeLyrics({
     <section className="fp-karaoke" aria-labelledby="fp-lyrics-heading" aria-busy={!result}>
       <LyricGlow artwork={artwork} />
       <div className="fp-karaoke-head">
-        <h2 id="fp-lyrics-heading">Текст песни</h2>
-        {plain ? <span className="fp-karaoke-note">Без синхронизации</span> : null}
+        <h2 id="fp-lyrics-heading">{t("Текст песни")}</h2>
+        {plain ? <span className="fp-karaoke-note">{t("Без синхронизации")}</span> : null}
       </div>
       {plain ? (
-        <div className="fp-karaoke-scroll fp-karaoke-plain" tabIndex={0} role="region" aria-label="Текст без синхронизации">
+        <div className="fp-karaoke-scroll fp-karaoke-plain" tabIndex={0} role="region" aria-label={t("Текст без синхронизации")}>
           <ol className="fp-karaoke-plain-lines">
             {plainLines.map((line, index) => (
               <li key={`${index}-${line.slice(0, 12)}`}>{line}</li>
@@ -79,7 +80,7 @@ export function KaraokeLyrics({
       ) : (
         <div className="fp-karaoke-empty" role="status">
           <Mic2 size={25} aria-hidden="true" />
-          <p>{!result ? "Загружаем текст…" : "error" in result ? result.error : "Текст для этого трека не найден."}</p>
+          <p>{!result ? t("Загружаем текст…") : "error" in result ? result.error : t("Текст для этого трека не найден.")}</p>
         </div>
       )}
       {plain ? <div className="fp-karaoke-foot"><span>{attribution}</span></div> : null}
@@ -214,27 +215,27 @@ function TimedLyrics({
     <section className="fp-karaoke" aria-labelledby="fp-lyrics-heading">
       <LyricGlow artwork={artwork} />
       <div className="fp-karaoke-head">
-        <h2 id="fp-lyrics-heading">Текст песни</h2>
+        <h2 id="fp-lyrics-heading">{t("Текст песни")}</h2>
         <button
           type="button"
           className="fp-karaoke-follow"
           data-following={following}
-          aria-label={following ? "К текущей строке" : "К текущей строке и возобновить автопрокрутку"}
+          aria-label={following ? t("К текущей строке") : t("К текущей строке и возобновить автопрокрутку")}
           onClick={() => {
             setFollowing(true);
             glideTo(activeLineIndex(lines, clock.current.value * 1000), true);
           }}
-          title="Вернуться к текущей строке"
+          title={t("Вернуться к текущей строке")}
         >
           <LocateFixed size={16} aria-hidden="true" />
-          <span>К текущей строке</span>
+          <span>{t("К текущей строке")}</span>
         </button>
       </div>
       <div
         ref={viewportRef}
         className="fp-karaoke-scroll"
         role="region"
-        aria-label="Синхронный текст"
+        aria-label={t("Синхронный текст")}
         aria-describedby="fp-lyrics-help"
         tabIndex={0}
         onWheel={stopFollowing}
@@ -299,7 +300,7 @@ function TimedLyrics({
         </ol>
       </div>
       <div className="fp-karaoke-foot">
-        <span id="fp-lyrics-help">Выберите строку, чтобы перейти к ней</span>
+        <span id="fp-lyrics-help">{t("Выберите строку, чтобы перейти к ней")}</span>
         <span title={attribution}>{attribution}</span>
       </div>
     </section>

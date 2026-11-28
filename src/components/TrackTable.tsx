@@ -9,6 +9,7 @@ import { Cover } from "../ui/cover";
 import { favoriteKey, smallThumb } from "../ui/format";
 import { ArtistNames } from "../ui/artist-links";
 import { PlaylistPicker } from "./PlaylistPicker";
+import { t } from "../i18n";
 
 interface Props {
   items: MediaItem[];
@@ -59,9 +60,9 @@ export function TrackTable({
   return (
     <div className={`table ${showAlbum ? "" : "no-album"} ${showCover ? "with-cover" : ""}`}>
       <div className="table-head">
-        <span className="th-title">Название</span>
-        <span>Исполнитель</span>
-        {showAlbum ? <span className="th-album">Альбом</span> : null}
+        <span className="th-title">{t("Название")}</span>
+        <span>{t("Исполнитель")}</span>
+        {showAlbum ? <span className="th-album">{t("Альбом")}</span> : null}
         <span className="th-duration">
           <Clock3 size={12} strokeWidth={1.7} />
         </span>
@@ -97,8 +98,8 @@ export function TrackTable({
             <div className="td title-cell">
               <button
                 className="tr-gutter"
-                title={playing && isPlaying ? "Пауза" : "Играть"}
-                aria-label={`${playing && isPlaying ? "Пауза" : "Играть"}: ${item.title}`}
+                title={playing && isPlaying ? t("Пауза") : t("Играть")}
+                aria-label={`${playing && isPlaying ? t("Пауза") : t("Играть")}: ${item.title}`}
                 disabled={!videoId}
                 onClick={(event) => {
                   event.stopPropagation();
@@ -126,11 +127,11 @@ export function TrackTable({
                     else onOpen(item);
                   }}>{item.title}</button>
                   {videoId && offlineIds.has(videoId) ? (
-                    <span className="tr-offline" title="Скачано — играет без интернета" role="img" aria-label="Скачано">
+                    <span className="tr-offline" title={t("Скачано — играет без интернета")} role="img" aria-label={t("Скачано")}>
                       <ArrowDownToLine size={12} strokeWidth={2.2} aria-hidden />
                     </span>
                   ) : videoId && videoId in downloads.progress ? (
-                    <span className="tr-offline pending" title="Скачивается…" role="img" aria-label="Скачивается">
+                    <span className="tr-offline pending" title={t("Скачивается…")} role="img" aria-label={t("Скачивается")}>
                       <ArrowDownToLine size={12} strokeWidth={2.2} aria-hidden />
                     </span>
                   ) : null}
@@ -172,8 +173,8 @@ export function TrackTable({
             <div className="td tr-actions" onClick={(event) => event.stopPropagation()}>
               <button
                 className={`row-action ${liked ? "active" : ""}`}
-                title={liked ? "Убрать из избранного" : "В избранное"}
-                aria-label={liked ? "Убрать из избранного" : "В избранное"}
+                title={liked ? t("Убрать из избранного") : t("В избранное")}
+                aria-label={liked ? t("Убрать из избранного") : t("В избранное")}
                 aria-pressed={liked}
                 disabled={!favoriteId}
                 onClick={() => toggleFavorite(item)}

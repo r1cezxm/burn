@@ -1,4 +1,5 @@
 import type { DownloadProgress, DownloadsSnapshot } from "./types";
+import { t } from "./i18n";
 
 const paths = new Map<string, string>();
 const covers = new Set<string>();
@@ -32,8 +33,8 @@ export function hasDownloadedCover(videoId: string | null | undefined): boolean 
 }
 
 export function formatBytes(bytes: number): string {
-  if (!Number.isFinite(bytes) || bytes <= 0) return "0 Б";
-  const units = ["Б", "КБ", "МБ", "ГБ"];
+  if (!Number.isFinite(bytes) || bytes <= 0) return t("0 Б");
+  const units = [t("Б"), t("КБ"), t("МБ"), t("ГБ")];
   let value = bytes;
   let unit = 0;
   while (value >= 1024 && unit < units.length - 1) {
@@ -58,6 +59,6 @@ export function downloadLine(
     const percent = total > 0 ? Math.min(99, Math.round((received / total) * 100)) : null;
     return percent === null ? `Скачиваем ${running.length}…` : `Скачиваем ${percent}%`;
   }
-  if (count === 0) return "Скачается само, когда добавите трек в избранное";
+  if (count === 0) return t("Скачается само, когда добавите трек в избранное");
   return `Скачано ${count} · ${formatBytes(bytes)} — играет без интернета`;
 }

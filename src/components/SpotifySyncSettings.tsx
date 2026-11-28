@@ -7,6 +7,7 @@ import type { SpotifyImportProgress, SpotifySyncReport } from "../types";
 import { playlistId, rememberSpotifyImport, useSpotifyLikedPlaylists } from "../ui/liked-playlists";
 import { SettingSection } from "./SettingSection";
 import { playlistChanged } from "../ui/playlist-changes";
+import { t } from "../i18n";
 
 export function SpotifySyncSettings({ signedIn, onGoogleSignIn, initialTarget }: {
   signedIn: boolean; onGoogleSignIn: () => void; initialTarget?: string;
@@ -49,28 +50,27 @@ export function SpotifySyncSettings({ signedIn, onGoogleSignIn, initialTarget }:
     }
   };
   return <>
-    <SettingSection title="Аккаунт Spotify">
+    <SettingSection title={t("Аккаунт Spotify")}>
       <div className="connection-row">
         <span className="status-line"><span className={`status-dot ${spotify ? "ok" : ""}`} />
-          {authBusy ? "Ожидаем Spotify…" : spotify ? "Подключён" : "Для избранного и закрытых плейлистов"}
+          {authBusy ? t("Ожидаем Spotify…") : spotify ? t("Подключён") : t("Для избранного и закрытых плейлистов")}
         </span>
         <button className="ghost-button" disabled={authBusy || (spotify === null && !authError)} onClick={() => void connect()}>
-          {spotify ? "Выйти из Spotify" : "Войти в Spotify"}
+          {spotify ? t("Выйти из Spotify") : t("Войти в Spotify")}
         </button>
       </div>
       {authError && <p className="load-error" role="alert">{authError}</p>}
     </SettingSection>
-    <SettingSection title="Проверка переноса">
-      {!signedIn ? <button className="ghost-button" onClick={onGoogleSignIn}>Подключить YouTube Music</button> : <>
-        <label className="field-group">Плейлист в YouTube Music
-          <select className="text-input" value={target} onChange={(event) => setSelection(event.target.value)}>
-            {!destinations.size && <option value="">Нет плейлистов</option>}
+    <SettingSection title={t("Проверка переноса")}>
+      {!signedIn ? <button className="ghost-button" onClick={onGoogleSignIn}>{t("Подключить YouTube Music")}</button> : <>
+        <label className="field-group">{t("Плейлист в YouTube Music")}<select className="text-input" value={target} onChange={(event) => setSelection(event.target.value)}>
+            {!destinations.size && <option value="">{t("Нет плейлистов")}</option>}
             {[...destinations].map(([id, title]) => <option key={id} value={id}>{title}</option>)}
           </select>
         </label>
         {target ? <SpotifyComparison key={JSON.stringify([accountKey, target, spotify])} target={target} title={destinations.get(target) ?? target}
           knownSource={sources.imports?.[target]?.source ?? (sources.hiddenIds.has(target) ? "liked" : "")}
-          account={accountKey} onChanged={refreshPlaylists} /> : <p className="field-hint">Перенесите плейлист через раздел «Библиотека».</p>}
+          account={accountKey} onChanged={refreshPlaylists} /> : <p className="field-hint">{t("Перенесите плейлист через раздел «Библиотека».")}</p>}
       </>}
     </SettingSection>
   </>;
@@ -109,13 +109,13 @@ function SpotifyComparison({ target, title, knownSource, account, onChanged }: {
     const id = crypto.randomUUID();
     current.current = id;
     setBusy(true);
-    setProgress("Читаем плейлисты…");
+    setProgress(t("Читаем плейлисты…"));
     setError("");
     let unsubscribe: (() => void) | undefined;
     try {
       unsubscribe = await listen<SpotifyImportProgress>("spotify-import", ({ payload }) => {
         if (payload.requestId !== id || current.current !== id) return;
-        if (payload.total) setProgress(`${payload.stage === "add" ? "Переносим" : "Сверяем"} треки · ${payload.done} / ${payload.total}`);
+        if (payload.total) setProgress(`${payload.stage === "add" ? t("Переносим") : t("Сверяем")} треки · ${payload.done} / ${payload.total}`);
       }).catch(() => undefined);
       if (current.current !== id) return;
       const result = await api.spotifySync(source.trim(), target, repair, id);
@@ -134,29 +134,26 @@ function SpotifyComparison({ target, title, knownSource, account, onChanged }: {
     }
   };
   return <div className="sync-comparison">
-    <label className="field-group">Источник в Spotify
-      <select className="text-input" value={source === "liked" ? "liked" : "playlist"} disabled={busy || discovering}
+    <label className="field-group">{t("Источник в Spotify")}<select className="text-input" value={source === "liked" ? "liked" : "playlist"} disabled={busy || discovering}
         onChange={(event) => change(event.target.value === "liked" ? "liked" : "")}>
-        <option value="playlist">Плейлист по ссылке</option><option value="liked">Любимые треки Spotify</option>
+        <option value="playlist">{t("Плейлист по ссылке")}</option><option value="liked">{t("Любимые треки Spotify")}</option>
       </select>
     </label>
-    {source !== "liked" && <input aria-label="Ссылка или идентификатор плейлиста Spotify" className="text-input" value={source} disabled={busy || discovering}
+    {source !== "liked" && <input aria-label={t("Ссылка или идентификатор плейлиста Spotify")} className="text-input" value={source} disabled={busy || discovering}
       placeholder="https://open.spotify.com/playlist/…" onChange={(event) => change(event.target.value)} />}
     <div className="actions-row">
       <button className="ghost-button" disabled={busy || discovering || !source.trim()} onClick={() => void run(false)}>
-        <ListChecks size={16} /> Проверить перенос
-      </button>
+        <ListChecks size={16} />{t("Проверить перенос")}</button>
       {report && (report.missing.length > 0 || report.unmatched.length > 0) && <button className="solid-button" disabled={busy} onClick={() => void run(true)}>
-        <RefreshCw size={15} /> Синхронизировать ещё раз
-      </button>}
+        <RefreshCw size={15} />{t("Синхронизировать ещё раз")}</button>}
     </div>
     {busy && <p className="status-line" role="status"><span className="spinner" />{progress}</p>}
     {error && <p className="load-error" role="alert">{error}</p>}
     {report && !busy && <div className="sync-result" aria-live="polite">
-      <strong>{report.present + report.repeats === report.total ? <><Check size={16} /> Все треки перенесены</> : "Перенос выполнен частично"}</strong>
-      <p>В Spotify — {report.total}. В плейлисте — {report.present}.{report.repeats ? ` Повторных записей — ${report.repeats}.` : ""}
+      <strong>{report.present + report.repeats === report.total ? <><Check size={16} />{" "}{t("Все треки перенесены")}</> : t("Перенос выполнен частично")}</strong>
+      <p>{t("В Spotify —")}{" "}{report.total}{t(". В плейлисте —")}{" "}{report.present}.{report.repeats ? ` Повторных записей — ${report.repeats}.` : ""}
         {report.added ? ` Добавлено сейчас — ${report.added}.` : ""}</p>
-      {([[report.missing, "Ещё не перенесены"], [report.unmatched, "Совпадений не найдено"]] as const).map(([rows, label]) =>
+      {([[report.missing, t("Ещё не перенесены")], [report.unmatched, t("Совпадений не найдено")]] as const).map(([rows, label]) =>
         rows.length > 0 && <details key={label}><summary>{label} · {rows.length}</summary>
           <ul>{rows.map((track, i) => <li key={i}>{track.title}{track.artists.length ? ` — ${track.artists.join(", ")}` : ""}</li>)}</ul>
         </details>)}

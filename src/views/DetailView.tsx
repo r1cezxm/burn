@@ -13,6 +13,7 @@ import { favoriteKey, kindLabels } from "../ui/format";
 import { ArtistNames } from "../ui/artist-links";
 import { onPlaylistChange } from "../ui/playlist-changes";
 import { LikedPlaylistCover } from "../components/LikedPlaylist";
+import { t } from "../i18n";
 
 interface Props {
   browseId: string;
@@ -124,8 +125,7 @@ export function DetailView({ browseId, fallbackTitle, onOpen, onBack }: Props) {
 
   const back = (
     <button className="back-link" onClick={onBack}>
-      <ArrowLeft size={14} strokeWidth={1.8} /> Назад
-    </button>
+      <ArrowLeft size={14} strokeWidth={1.8} />{t("Назад")}</button>
   );
 
   if (error) {
@@ -133,11 +133,9 @@ export function DetailView({ browseId, fallbackTitle, onOpen, onBack }: Props) {
       <div className="view">
         {back}
         <div className="empty">
-          <div className="empty-title">Не удалось открыть страницу</div>
+          <div className="empty-title">{t("Не удалось открыть страницу")}</div>
           <div className="empty-text">{error}</div>
-          <button className="ghost-button" onClick={() => setReloadKey((key) => key + 1)}>
-            Попробовать снова
-          </button>
+          <button className="ghost-button" onClick={() => setReloadKey((key) => key + 1)}>{t("Попробовать снова")}</button>
         </div>
       </div>
     );
@@ -149,7 +147,7 @@ export function DetailView({ browseId, fallbackTitle, onOpen, onBack }: Props) {
         {back}
         <LiquidWaveSpinner
           size="md"
-          words={[`Загружаем ${fallbackTitle}…`, "Собираем треки…", "Почти готово…"]}
+          words={[`Загружаем ${fallbackTitle}…`, t("Собираем треки…"), t("Почти готово…")]}
         />
       </div>
     );
@@ -179,8 +177,8 @@ export function DetailView({ browseId, fallbackTitle, onOpen, onBack }: Props) {
         />}
 
         <div className="hero-info">
-          <div className="hero-kind">{isLikedPage ? "Плейлист" : kindLabels[kind] ?? "Раздел"}</div>
-          <h1 className="hero-title">{browseId === "VLLM" ? "Любимые треки YouTube" : header.title || fallbackTitle}</h1>
+          <div className="hero-kind">{isLikedPage ? t("Плейлист") : kindLabels[kind] ?? t("Раздел")}</div>
+          <h1 className="hero-title">{browseId === "VLLM" ? t("Любимые треки YouTube") : header.title || fallbackTitle}</h1>
           <div className="hero-meta">
             {header.artists.map((artist, index) => (
               <span key={`${artist.browseId}-${index}`}>
@@ -207,8 +205,8 @@ export function DetailView({ browseId, fallbackTitle, onOpen, onBack }: Props) {
             {heroItem && kind !== "playlist" ? (
               <button
                 className={`round-button ${heroLiked ? "active" : ""}`}
-                title={heroLiked ? "Убрать из избранного" : "В избранное"}
-                aria-label={heroLiked ? "Убрать из избранного" : "В избранное"}
+                title={heroLiked ? t("Убрать из избранного") : t("В избранное")}
+                aria-label={heroLiked ? t("Убрать из избранного") : t("В избранное")}
                 aria-pressed={heroLiked}
                 onClick={() => toggleFavorite(heroItem)}
               >

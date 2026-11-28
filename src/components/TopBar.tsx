@@ -4,6 +4,7 @@ import { api } from "../api";
 import type { AuthStatus, Route } from "../types";
 import { youtubeVideoId } from "../ui/youtube-link";
 import { BorderBeam } from "@/components/ui/border-beam-search";
+import { t } from "../i18n";
 
 interface Props {
   auth: AuthStatus | null;
@@ -119,7 +120,7 @@ export function TopBar({ auth, query, onSubmit, onOpenSettings, onNavigate }: Pr
               if (!event.currentTarget.contains(event.relatedTarget)) setFieldFocused(false);
             }}
           >
-            <button type="submit" className="search-go" aria-label="Найти" title="Найти">
+            <button type="submit" className="search-go" aria-label={t("Найти")} title={t("Найти")}>
               <Search size={19} strokeWidth={1.8} aria-hidden />
             </button>
             <input
@@ -127,10 +128,10 @@ export function TopBar({ auth, query, onSubmit, onOpenSettings, onNavigate }: Pr
               value={text}
               enterKeyHint="search"
               spellCheck={false}
-              placeholder="Поиск"
+              placeholder={t("Поиск")}
               autoComplete="off"
               role="combobox"
-              aria-label="Поиск музыки"
+              aria-label={t("Поиск музыки")}
               aria-autocomplete="list"
               aria-expanded={expanded}
               aria-controls={expanded ? listId : undefined}
@@ -175,7 +176,7 @@ export function TopBar({ auth, query, onSubmit, onOpenSettings, onNavigate }: Pr
         </BorderBeam>
 
         {expanded ? (
-          <div className="suggestions" id={listId} role="listbox" aria-label="Подсказки поиска">
+          <div className="suggestions" id={listId} role="listbox" aria-label={t("Подсказки поиска")}>
             {options.map((suggestion, index) => (
               <button
                 type="button"
@@ -196,7 +197,7 @@ export function TopBar({ auth, query, onSubmit, onOpenSettings, onNavigate }: Pr
         ) : null}
       </form>
 
-      <button className="top-avatar" onClick={onOpenSettings} title="Аккаунт и настройки" aria-label="Аккаунт и настройки">
+      <button className="top-avatar" onClick={onOpenSettings} title={t("Аккаунт и настройки")} aria-label={t("Аккаунт и настройки")}>
         {auth?.account?.photo ? (
           <img src={auth.account.photo} alt={auth.account.name} draggable={false} />
         ) : (

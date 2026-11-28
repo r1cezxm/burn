@@ -17,6 +17,7 @@ import { ClipMode } from "./ClipMode";
 import { WindowControls } from "./WindowControls";
 import { useFullPlayerArtwork } from "./useFullPlayerArtwork";
 import "./full-player.css";
+import { t } from "../i18n";
 
 type Pane = "meta" | "queue" | "lyrics";
 
@@ -42,10 +43,10 @@ export function FullPlayer({ current, onClose }: { current: MediaItem; onClose: 
   const clipSession = clipTarget?.key === clipKey && clipTarget.audio.snapshot() ? clipTarget : null;
   const clipActive = clipSession !== null;
   const closeClip = useCallback(() => setClipTarget(null), []);
-  const fullscreenTitle = fullscreen ? "Выйти из полноэкранного режима" : "На весь экран";
+  const fullscreenTitle = fullscreen ? t("Выйти из полноэкранного режима") : t("На весь экран");
   const next = queue[player.upNext[0]];
   const artistName = current.artists[0]?.name ?? current.subtitle;
-  const repeatTitle = repeat === "one" ? "Повтор трека" : repeat === "all" ? "Повтор очереди" : "Повтор выключен";
+  const repeatTitle = repeat === "one" ? t("Повтор трека") : repeat === "all" ? t("Повтор очереди") : t("Повтор выключен");
   const close = () => {
     dialogRef.current?.close();
     onClose();
@@ -132,42 +133,42 @@ export function FullPlayer({ current, onClose }: { current: MediaItem; onClose: 
       </div>
       <div className="fp-shell" data-tauri-drag-region>
         <header className="fp-head" data-tauri-drag-region>
-          <button className="fp-collapse" aria-label="Свернуть плеер" onClick={close} autoFocus>
-            <ChevronDown size={20} /> <span>Свернуть</span>
+          <button className="fp-collapse" aria-label={t("Свернуть плеер")} onClick={close} autoFocus>
+            <ChevronDown size={20} /> <span>{t("Свернуть")}</span>
           </button>
-          <p className="fp-kicker" id="fp-heading" data-tauri-drag-region>{clipActive ? "Видео" : "Сейчас играет"}</p>
+          <p className="fp-kicker" id="fp-heading" data-tauri-drag-region>{clipActive ? t("Видео") : t("Сейчас играет")}</p>
           <div className="fp-head-actions" data-tauri-drag-region>
             <button
               className={`fp-queue-toggle ${pane === "queue" ? "active" : ""}`}
-              aria-label="Очередь"
+              aria-label={t("Очередь")}
               aria-pressed={!clipActive && pane === "queue"}
               onClick={() => {
                 setClipTarget(null);
                 setPane((previous) => !clipActive && previous === "queue" ? "meta" : "queue");
               }}
             >
-              <ListMusic size={18} /> <span>Очередь</span>
+              <ListMusic size={18} /> <span>{t("Очередь")}</span>
             </button>
             <button
               className={`fp-queue-toggle ${pane === "lyrics" ? "active" : ""}`}
-              aria-label="Текст песни"
+              aria-label={t("Текст песни")}
               aria-pressed={!clipActive && pane === "lyrics"}
               onClick={() => {
                 setClipTarget(null);
                 setPane((previous) => !clipActive && previous === "lyrics" ? "meta" : "lyrics");
               }}
             >
-              <Mic2 size={18} /> <span>Текст</span>
+              <Mic2 size={18} /> <span>{t("Текст")}</span>
             </button>
             {clipId ? (
               <button
                 className={`fp-queue-toggle ${clipActive ? "active" : ""}`}
-                aria-label={clipActive ? "Закрыть клип" : "Клип"}
+                aria-label={clipActive ? t("Закрыть клип") : t("Клип")}
                 aria-pressed={clipActive}
-                title={clipActive ? "Вернуться к музыке" : "Найти клип на YouTube"}
+                title={clipActive ? t("Вернуться к музыке") : t("Найти клип на YouTube")}
                 onClick={() => setClipTarget(clipActive || !clipKey ? null : { key: clipKey, audio: player.createClipHandoff() })}
               >
-                <Video size={18} /> <span>Клип</span>
+                <Video size={18} /> <span>{t("Клип")}</span>
               </button>
             ) : null}
             {!isAndroid && (isTauri() || document.fullscreenEnabled) ? (
@@ -198,7 +199,7 @@ export function FullPlayer({ current, onClose }: { current: MediaItem; onClose: 
               <p className="fp-sub" title={current.subtitle}>
                 <ArtistNames artists={current.artists} fallback={current.subtitle} onNavigate={close} />
               </p>
-              {player.openOfficialPlayer && <button className="ghost-button" onClick={player.openOfficialPlayer}>Открыть в YouTube Music</button>}
+              {player.openOfficialPlayer && <button className="ghost-button" onClick={player.openOfficialPlayer}>{t("Открыть в YouTube Music")}</button>}
             </div>
           </div>
           {pane === "queue" ? <QueuePane queue={queue} index={index} onJump={player.jumpTo} /> : null}
@@ -218,7 +219,7 @@ export function FullPlayer({ current, onClose }: { current: MediaItem; onClose: 
         {!clipActive ? <footer className="fp-footer">
           <div className="fp-seek">
             <span>{formatTime(progress)}</span>
-            <Slider value={progress} max={duration} onChange={player.seek} ariaLabel="Позиция трека" />
+            <Slider value={progress} max={duration} onChange={player.seek} ariaLabel={t("Позиция трека")} />
             <span>{formatTime(duration)}</span>
           </div>
           <div className="fp-footer-actions">
@@ -226,26 +227,26 @@ export function FullPlayer({ current, onClose }: { current: MediaItem; onClose: 
                 <button
                   className={`ctl ${shuffle ? "active" : ""}`}
                   onClick={player.toggleShuffle}
-                  aria-label="Перемешивание"
+                  aria-label={t("Перемешивание")}
                   aria-pressed={shuffle}
-                  title="Перемешивание"
+                  title={t("Перемешивание")}
                 >
                   <Shuffle size={19} />
                 </button>
-                <button className="ctl" onClick={player.previous} aria-label="Предыдущий" title="Предыдущий">
+                <button className="ctl" onClick={player.previous} aria-label={t("Предыдущий")} title={t("Предыдущий")}>
                   <SkipBack size={22} fill="currentColor" />
                 </button>
                 <button
                   className="ctl play fp-play"
                   onClick={player.toggle}
-                  aria-label={loading ? "Отменить загрузку" : playing ? "Пауза" : "Играть"}
-                  title={loading ? "Отменить загрузку" : playing ? "Пауза" : "Играть"}
+                  aria-label={loading ? t("Отменить загрузку") : playing ? t("Пауза") : t("Играть")}
+                  title={loading ? t("Отменить загрузку") : playing ? t("Пауза") : t("Играть")}
                 >
                   {loading ? <span className="spinner" /> : playing
                     ? <Pause size={25} fill="currentColor" />
                     : <Play size={25} fill="currentColor" />}
                 </button>
-                <button className="ctl" onClick={player.next} aria-label="Следующий" title="Следующий">
+                <button className="ctl" onClick={player.next} aria-label={t("Следующий")} title={t("Следующий")}>
                   <SkipForward size={22} fill="currentColor" />
                 </button>
                 <button
@@ -260,16 +261,16 @@ export function FullPlayer({ current, onClose }: { current: MediaItem; onClose: 
             {pane === "meta" && next ? (
               <button className="fp-next" onClick={player.next} title={next.title}>
                 <TrackCover item={next} className="fp-mini-cover" />
-                <span className="fp-queue-text"><span>Далее</span><strong>{next.title}</strong></span>
+                <span className="fp-queue-text"><span>{t("Далее")}</span><strong>{next.title}</strong></span>
                 <SkipForward size={15} />
               </button>
             ) : null}
             <div className="fp-volume">
-              <button className="ctl small" onClick={player.toggleMute} aria-label={muted ? "Включить звук" : "Выключить звук"}>
+              <button className="ctl small" onClick={player.toggleMute} aria-label={muted ? t("Включить звук") : t("Выключить звук")}>
                 {muted || volume === 0 ? <VolumeX size={17} /> : <Volume2 size={17} />}
               </button>
               <input
-                aria-label="Громкость"
+                aria-label={t("Громкость")}
                 type="range"
                 min={0}
                 max={1}
@@ -305,14 +306,14 @@ function QueuePane({ queue, index, onJump }: { queue: MediaItem[]; index: number
   return (
     <section className="fp-queue" aria-labelledby="fp-queue-heading">
       <div className="fp-queue-head">
-        <h2 id="fp-queue-heading">Очередь</h2>
+        <h2 id="fp-queue-heading">{t("Очередь")}</h2>
         {queue.length > queuePageSize ? (
           <div className="fp-queue-page">
-            <span aria-live="polite">{start + 1}–{end} из {queue.length.toLocaleString("ru-RU")}</span>
-            <button className="ctl small" disabled={start === 0} onClick={() => setPage({ index, start: Math.max(0, start - queuePageSize) })} aria-label="Раньше в очереди">
+            <span aria-live="polite">{start + 1}–{end}{" "}{t("из")}{" "}{queue.length.toLocaleString("ru-RU")}</span>
+            <button className="ctl small" disabled={start === 0} onClick={() => setPage({ index, start: Math.max(0, start - queuePageSize) })} aria-label={t("Раньше в очереди")}>
               <ChevronLeft size={16} />
             </button>
-            <button className="ctl small" disabled={end === queue.length} onClick={() => setPage({ index, start: Math.min(maxStart, end) })} aria-label="Дальше в очереди">
+            <button className="ctl small" disabled={end === queue.length} onClick={() => setPage({ index, start: Math.min(maxStart, end) })} aria-label={t("Дальше в очереди")}>
               <ChevronRight size={16} />
             </button>
           </div>

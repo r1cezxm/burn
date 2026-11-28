@@ -8,6 +8,7 @@ import { usePlayback } from "../player";
 import type { LocalStatus, LocalTrackPage, MediaItem } from "../types";
 import { localToItem } from "../ui/format";
 import "./local-library.css";
+import { t } from "../i18n";
 
 const PAGE_SIZE = 100;
 const QUEUE_BATCH = 256;
@@ -149,7 +150,7 @@ export function LocalLibraryTab({ onOpen, onOpenLocalSettings }: Props) {
           batchRequests.push(api.localSearch(request.query, start, limit, page.generation).then((batch) => {
             if (playRequest.current !== token) return;
             if (batch.generation !== page.generation || batch.total !== page.total || batch.items.length !== limit) {
-              throw new Error("Локальная библиотека изменилась. Выберите трек ещё раз.");
+              throw new Error(t("Локальная библиотека изменилась. Выберите трек ещё раз."));
             }
             batch.items.forEach((track, position) => { queue[start + position] = localToItem(track); });
           }));
@@ -171,25 +172,25 @@ export function LocalLibraryTab({ onOpen, onOpenLocalSettings }: Props) {
   if (statusError) {
     return (
       <div className="empty">
-        <div className="empty-title">Не удалось загрузить библиотеку</div>
+        <div className="empty-title">{t("Не удалось загрузить библиотеку")}</div>
         <div className="empty-text" role="alert">{statusError}</div>
-        <button className="ghost-button" onClick={() => setRevision((value) => value + 1)}>Попробовать снова</button>
+        <button className="ghost-button" onClick={() => setRevision((value) => value + 1)}>{t("Попробовать снова")}</button>
       </div>
     );
   }
-  if (!status) return <LiquidWaveSpinner size="md" words={["Сканируем папки…"]} />;
+  if (!status) return <LiquidWaveSpinner size="md" words={[t("Сканируем папки…")]} />;
   if (!hasTracks) {
     return (
       <div className="empty">
         <FolderOpen size={26} strokeWidth={1.3} className="empty-glyph" />
-        <div className="empty-title">Локальных треков пока нет</div>
+        <div className="empty-title">{t("Локальных треков пока нет")}</div>
         <div className="empty-text">
           {status.roots.length === 0
-            ? "Добавьте папку с музыкой в настройках — приложение просканирует её и запомнит треки."
-            : "Папки добавлены, но музыкальных файлов в них не нашлось."}
+            ? t("Добавьте папку с музыкой в настройках — приложение просканирует её и запомнит треки.")
+            : t("Папки добавлены, но музыкальных файлов в них не нашлось.")}
         </div>
         {status.roots.length === 0 ? (
-          <button className="ghost-button" onClick={onOpenLocalSettings}>Настроить папки</button>
+          <button className="ghost-button" onClick={onOpenLocalSettings}>{t("Настроить папки")}</button>
         ) : null}
       </div>
     );
@@ -198,7 +199,7 @@ export function LocalLibraryTab({ onOpen, onOpenLocalSettings }: Props) {
   return (
     <>
       <div className="block-head local-tools" ref={header}>
-        <h2>На этом компьютере</h2>
+        <h2>{t("На этом компьютере")}</h2>
         <span className="block-count">
           {query ? (page ? `${page.total.toLocaleString("ru-RU")} из ${page.libraryTotal.toLocaleString("ru-RU")}` : "…")
             : (page?.libraryTotal ?? status.total).toLocaleString("ru-RU")}
@@ -208,47 +209,45 @@ export function LocalLibraryTab({ onOpen, onOpenLocalSettings }: Props) {
           <input
             className="local-filter"
             value={filter}
-            placeholder="Фильтр по локальным трекам"
-            aria-label="Фильтр по названию, исполнителю или альбому"
+            placeholder={t("Фильтр по локальным трекам")}
+            aria-label={t("Фильтр по названию, исполнителю или альбому")}
             spellCheck={false}
             onChange={(event) => changeFilter(event.target.value)}
           />
           {filter ? (
-            <button onClick={() => changeFilter("")} aria-label="Очистить фильтр"><X size={15} /></button>
+            <button onClick={() => changeFilter("")} aria-label={t("Очистить фильтр")}><X size={15} /></button>
           ) : null}
         </div>
       </div>
       {queueState ? (
         <div className="local-queue-status">
           {queueState.error ? <span role="alert">{queueState.error}</span>
-            : <span role="status">Готовим очередь: {queueState.total.toLocaleString("ru-RU")} треков…</span>}
-          <button className="ghost-button" onClick={cancelQueue}>{queueState.error ? "Закрыть" : "Отмена"}</button>
+            : <span role="status">{t("Готовим очередь:")}{" "}{queueState.total.toLocaleString("ru-RU")}{" "}{t("треков…")}</span>}
+          <button className="ghost-button" onClick={cancelQueue}>{queueState.error ? t("Закрыть") : t("Отмена")}</button>
         </div>
       ) : null}
       {pageTotal !== undefined && pageTotal > PAGE_SIZE ? (
-        <nav className="local-pages" aria-label="Страницы локальных треков" aria-busy={!page}>
+        <nav className="local-pages" aria-label={t("Страницы локальных треков")} aria-busy={!page}>
           <span className="block-count" aria-live="polite">
-            {(request.offset + 1).toLocaleString("ru-RU")}–{Math.min(request.offset + PAGE_SIZE, pageTotal).toLocaleString("ru-RU")} из {pageTotal.toLocaleString("ru-RU")}
+            {(request.offset + 1).toLocaleString("ru-RU")}–{Math.min(request.offset + PAGE_SIZE, pageTotal).toLocaleString("ru-RU")}{" "}{t("из")}{" "}{pageTotal.toLocaleString("ru-RU")}
           </span>
           <button className="ghost-button" disabled={request.offset === 0} aria-disabled={!page || request.offset === 0} onClick={() => goTo(request.offset - PAGE_SIZE)}>
-            <ChevronLeft size={16} aria-hidden /> Назад
-          </button>
-          <button className="ghost-button" disabled={request.offset + PAGE_SIZE >= pageTotal} aria-disabled={!page || request.offset + PAGE_SIZE >= pageTotal} onClick={() => goTo(request.offset + PAGE_SIZE)}>
-            Далее <ChevronRight size={16} aria-hidden />
+            <ChevronLeft size={16} aria-hidden />{t("Назад")}</button>
+          <button className="ghost-button" disabled={request.offset + PAGE_SIZE >= pageTotal} aria-disabled={!page || request.offset + PAGE_SIZE >= pageTotal} onClick={() => goTo(request.offset + PAGE_SIZE)}>{t("Далее")}<ChevronRight size={16} aria-hidden />
           </button>
         </nav>
       ) : null}
-      {!result ? <p className="local-page-loading field-hint" role="status">Загружаем треки…</p>
+      {!result ? <p className="local-page-loading field-hint" role="status">{t("Загружаем треки…")}</p>
         : result.error ? (
           <div className="empty">
-            <div className="empty-title">Не удалось загрузить треки</div>
+            <div className="empty-title">{t("Не удалось загрузить треки")}</div>
             <div className="empty-text" role="alert">{result.error}</div>
-            <button className="ghost-button" onClick={() => setRequest((value) => ({ ...value }))}>Попробовать снова</button>
+            <button className="ghost-button" onClick={() => setRequest((value) => ({ ...value }))}>{t("Попробовать снова")}</button>
           </div>
         ) : !page || page.total === 0 ? (
           <div className="empty">
-            <div className="empty-title">Ничего не нашлось</div>
-            <div className="empty-text">Попробуйте другой запрос.</div>
+            <div className="empty-title">{t("Ничего не нашлось")}</div>
+            <div className="empty-text">{t("Попробуйте другой запрос.")}</div>
           </div>
         ) : (
           <TrackTable

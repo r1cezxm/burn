@@ -6,6 +6,7 @@ import { Cover } from "../ui/cover";
 import { smallThumb } from "../ui/format";
 import { LikedPlaylistCover } from "./LikedPlaylist";
 import { isSpecialLikedPlaylist, useSpotifyLikedPlaylists } from "../ui/liked-playlists";
+import { t } from "../i18n";
 
 interface Props {
   route: Route;
@@ -71,14 +72,14 @@ export function Sidebar({ route, onNavigate, onOpen }: Props) {
         extrasToggle.current?.focus();
       }
     }}>
-      <nav className="nav" aria-label="Основные разделы">
+      <nav className="nav" aria-label={t("Основные разделы")}>
         <button
           className={`nav-item ${route.name === "home" ? "active" : ""}`}
           aria-current={route.name === "home" ? "page" : undefined}
           onClick={() => navigate({ name: "home" })}
         >
           <House size={16} strokeWidth={1.7} />
-          <span>Главная</span>
+          <span>{t("Главная")}</span>
         </button>
         <button
           className={`nav-item ${route.name === "search" ? "active" : ""}`}
@@ -86,7 +87,7 @@ export function Sidebar({ route, onNavigate, onOpen }: Props) {
           onClick={() => navigate({ name: "search" })}
         >
           <Search size={16} strokeWidth={1.7} />
-          <span>Поиск</span>
+          <span>{t("Поиск")}</span>
         </button>
         <button
           className={`nav-item ${route.name === "library" && !["archive", "favorites", "songs", "spotify-favorites"].includes(route.tab ?? "") ? "active" : ""}`}
@@ -94,7 +95,7 @@ export function Sidebar({ route, onNavigate, onOpen }: Props) {
           onClick={() => navigate({ name: "library" })}
         >
           <Library size={16} strokeWidth={1.7} />
-          <span>Библиотека</span>
+          <span>{t("Библиотека")}</span>
         </button>
         <button
           className={`nav-item sidebar-extras-toggle ${extrasOpen ? "active" : ""}`}
@@ -104,18 +105,18 @@ export function Sidebar({ route, onNavigate, onOpen }: Props) {
           onClick={() => setExtrasOpen((open) => !open)}
         >
           <Menu size={16} strokeWidth={1.7} />
-          <span>Ещё</span>
+          <span>{t("Ещё")}</span>
         </button>
       </nav>
 
-      {extrasOpen ? <button className="sidebar-scrim" aria-label="Закрыть меню" tabIndex={-1} onClick={() => setExtrasOpen(false)} /> : null}
+      {extrasOpen ? <button className="sidebar-scrim" aria-label={t("Закрыть меню")} tabIndex={-1} onClick={() => setExtrasOpen(false)} /> : null}
       <div id={extrasId} className={`sidebar-extras ${extrasOpen ? "is-open" : ""}`}>
         <div className="sidebar-toolbar" data-tauri-drag-region>
           <button
             className={`archive-toggle ${route.name === "library" && route.tab === "archive" ? "active" : ""}`}
-            aria-label="Открыть архив"
+            aria-label={t("Открыть архив")}
             aria-current={route.name === "library" && route.tab === "archive" ? "page" : undefined}
-            title="Архив"
+            title={t("Архив")}
             onClick={() => navigate({ name: "library", tab: "archive" })}
           >
             <Archive size={15} strokeWidth={1.7} />
@@ -127,37 +128,37 @@ export function Sidebar({ route, onNavigate, onOpen }: Props) {
             className={`side-item side-favorite ${route.name === "library" && route.tab === "favorites" ? "active" : ""}`}
             aria-current={route.name === "library" && route.tab === "favorites" ? "page" : undefined}
             onClick={() => navigate({ name: "library", tab: "favorites" })}
-            title="Избранные — сердечки в приложении"
+            title={t("Избранные — сердечки в приложении")}
           >
             <LikedPlaylistCover variant="app" className="side-favorite-cover" />
-            <span className="side-name">Избранные</span>
+            <span className="side-name">{t("Избранные")}</span>
           </button>
           <button
             className={`side-item side-favorite ${route.name === "library" && route.tab === "spotify-favorites" ? "active" : ""}`}
             aria-current={route.name === "library" && route.tab === "spotify-favorites" ? "page" : undefined}
             onClick={() => navigate({ name: "library", tab: "spotify-favorites" })}
-            title="Любимые треки Spotify"
+            title={t("Любимые треки Spotify")}
           >
             <LikedPlaylistCover variant="spotify" className="side-favorite-cover" />
-            <span className="side-name">Любимые треки Spotify</span>
+            <span className="side-name">{t("Любимые треки Spotify")}</span>
           </button>
           <button
             className={`side-item side-favorite ${youtubeActive ? "active" : ""}`}
             aria-current={youtubeActive ? "page" : undefined}
             onClick={() => navigate({ name: "library", tab: "songs" })}
-            title="Любимые треки YouTube — лайки YouTube Music"
+            title={t("Любимые треки YouTube — лайки YouTube Music")}
           >
             <LikedPlaylistCover variant="youtube" className="side-favorite-cover" />
-            <span className="side-name">Любимые треки YouTube</span>
+            <span className="side-name">{t("Любимые треки YouTube")}</span>
           </button>
         </div>
 
         <div className="side-section side-playlists">
           <div className="side-label">
-            <span>Плейлисты</span>
+            <span>{t("Плейлисты")}</span>
             <button
               className="side-add"
-              title="Создать плейлист"
+              title={t("Создать плейлист")}
               disabled={busy}
               onClick={() => {
                 setDraft("");
@@ -174,7 +175,7 @@ export function Sidebar({ route, onNavigate, onOpen }: Props) {
                 ref={inputRef}
                 className="side-input"
                 value={draft}
-                placeholder="Название плейлиста"
+                placeholder={t("Название плейлиста")}
                 spellCheck={false}
                 onChange={(event) => setDraft(event.target.value)}
                 onBlur={() => void commitDraft()}
@@ -199,7 +200,7 @@ export function Sidebar({ route, onNavigate, onOpen }: Props) {
                   </button>
                   <button
                     className="side-hide"
-                    title="В архив"
+                    title={t("В архив")}
                     onClick={() => void archivePlaylist(playlist)}
                   >
                     <Archive size={12} strokeWidth={1.7} />
@@ -210,8 +211,7 @@ export function Sidebar({ route, onNavigate, onOpen }: Props) {
 
             {visible.length === 0 && draft === null ? (
               <button className="side-item muted" onClick={() => navigate({ name: "library" })}>
-                <ListMusic size={13} strokeWidth={1.7} /> Нет плейлистов
-              </button>
+                <ListMusic size={13} strokeWidth={1.7} />{t("Нет плейлистов")}</button>
             ) : null}
           </div>
         </div>

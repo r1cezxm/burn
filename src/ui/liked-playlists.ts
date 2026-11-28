@@ -1,5 +1,6 @@
 import type { MediaItem } from "../types";
 import { useEffect, useMemo, useState } from "react";
+import { t } from "../i18n";
 
 interface SpotifySources {
   selected: string | null;
@@ -62,7 +63,7 @@ export function playlistId(item: Pick<MediaItem, "playlistId" | "browseId">): st
 }
 
 export function isSpotifyLikedPlaylist(item: MediaItem): boolean {
-  return item.kind === "playlist" && item.title.trim() === "Любимые треки Spotify" && Boolean(playlistId(item));
+  return item.kind === "playlist" && item.title.trim() === t("Любимые треки Spotify") && Boolean(playlistId(item));
 }
 
 export function useSpotifyLikedPlaylists(account: string | null, items: MediaItem[]) {
