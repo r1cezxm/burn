@@ -1,0 +1,59 @@
+name: Build demon
+
+on:
+  push:
+    branches: [build-demon]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows-x64:
+    name: Windows installer
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+          key: demon-x86_64-pc-windows-msvc
+
+      - name: Version guards
+        run: node .github/scripts/release.mjs check
+      - name: Release script self-test
+        run: node .github/scripts/release.mjs test
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Rust tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml --workspace --locked --target x86_64-pc-windows-msvc
+      - name: Disable updater signing for the unsigned build
+        run: node .github/scripts/release.mjs ci-config
+      - name: Compile and bundle
+        uses: tauri-apps/tauri-action@v1
+        with:
+          args: --ci --no-sign --config ci-tauri.json --target x86_64-pc-windows-msvc --bundles nsis -- --locked
+
+      - name: Publish the installer
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $exe = Get-ChildItem "src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe" | Select-Object -First 1
+          if (-not $exe) { throw "no installer was produced" }
+          Write-Host "Bundle: $($exe.FullName)"
+          gh release delete demon-0.6.1 --repo ${{ github.repository }} --yes --cleanup-tag 2>$null
+          gh release create demon-0.6.1 --repo ${{ github.repository }} `
+            --title "demon 0.6.1" `
+            --notes "Playback uses the signed-in account, the artist discography opens in full, and the interface speaks Ukrainian. Unsigned build: Windows will warn about an unknown publisher." `
+            "$($exe.FullName)"
